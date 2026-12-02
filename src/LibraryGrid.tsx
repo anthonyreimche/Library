@@ -5,6 +5,7 @@
 
 import type { DragEvent, MouseEvent } from "react";
 import { React, api } from "./rt";
+import { useBareSurfacePress } from "./hold-text-selection";
 import type { CatalogPhoto, UiTokens } from "./safelight";
 
 const C = "sl-library-grid";
@@ -15,19 +16,21 @@ export const PHOTOS_DRAG_TYPE = "application/x-safelight-photos";
 export function gridCss(t: UiTokens): string {
   return `
 :where(.${C}) { flex: 1 1 0%; }
+:where(.${C}-press) { display: contents; }
 :where(.${C}-empty) { display: flex; flex: 1 1 0%; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: ${t.textMuted}; }
 :where(.${C}-empty-title) { font-size: 0.875rem; line-height: 1.25rem; }
-:where(.${C}-empty-hint) { font-size: 0.75rem; line-height: 1rem; }
-:where(.${C}-clear) { border-radius: 0.25rem; background: ${t.surface3}; padding: 4px 10px; font-size: 11px; color: ${t.textSecondary}; }
-:where(.${C}-clear):hover { background: ${t.surface4}; color: ${t.textPrimary}; }
 `;
 }
 
 const getKey = (p: CatalogPhoto) => p.id;
+const isEmptySpace = (target: Element) => !target.closest("[data-photo-id]");
+// An empty state's words and button keep their own presses.
+const isEmptyStateBlank = (target: Element, surface: HTMLElement) => target === surface;
 
 export function LibraryGrid() {
   const { useCatalogStore, useUIStore } = api.stores;
   const { Thumbnail, PhotoListRow, VirtualGrid } = api.components;
+  const { Button } = api.ui;
   const photos = useCatalogStore((s) => s.photos);
   const selectedIds = useCatalogStore((s) => s.selectedIds);
   const activePhotoId = useCatalogStore((s) => s.activePhotoId);
@@ -44,6 +47,8 @@ export function LibraryGrid() {
   const clearFilters = useUIStore((s) => s.clearFilters);
 
   const visible = api.catalog.useVisiblePhotos();
+  const onSurfaceMouseDown = useBareSurfacePress(isEmptySpace);
+  const onEmptyMouseDown = useBareSurfacePress(isEmptyStateBlank);
 
   // The right-click menu and its dialogues, shared with every other photo surface.
   const { onContextMenu: handleContextMenu, overlays } = api.catalog.usePhotoActions();
@@ -111,22 +116,19 @@ export function LibraryGrid() {
 
   if (photos.length === 0) {
     return (
-      <div className={`${C}-empty`}>
+      <div className={`${C}-empty`} onMouseDown={onEmptyMouseDown}>
         <p className={`${C}-empty-title`}>No photos imported</p>
-        <p className={`${C}-empty-hint`}>
-          Click <strong>+ Files</strong> or <strong>+ Folder</strong> to get started
-        </p>
       </div>
     );
   }
 
   if (visible.length === 0) {
     return (
-      <div className={`${C}-empty`}>
+      <div className={`${C}-empty`} onMouseDown={onEmptyMouseDown}>
         <p className={`${C}-empty-title`}>No photos match the current filter</p>
-        <button onClick={clearFilters} className={`${C}-clear`}>
+        <Button variant="secondary" size="md" onClick={clearFilters}>
           Clear filters
-        </button>
+        </Button>
       </div>
     );
   }
@@ -134,28 +136,30 @@ export function LibraryGrid() {
   if (viewMode === "list") {
     return (
       <>
-        <VirtualGrid
-          items={visible}
-          cellHeight={53}
-          columns={1}
-          overscan={6}
-          getKey={getKey}
-          scrollToIndex={activeIndex >= 0 ? activeIndex : undefined}
-          onColumnsChange={setGridColumns}
-          onClick={handleBackgroundClick}
-          className={C}
-          renderCell={(photo) => (
-            <PhotoListRow
-              photo={photo}
-              selected={selectedIds.has(photo.id)}
-              active={activePhotoId === photo.id}
-              onClick={handleClick}
-              onDoubleClick={handleDoubleClick}
-              onContextMenu={handleContextMenu}
-              onDragStart={handleDragStart}
-            />
-          )}
-        />
+        <div className={`${C}-press`} onMouseDown={onSurfaceMouseDown}>
+          <VirtualGrid
+            items={visible}
+            cellHeight={53}
+            columns={1}
+            overscan={6}
+            getKey={getKey}
+            scrollToIndex={activeIndex >= 0 ? activeIndex : undefined}
+            onColumnsChange={setGridColumns}
+            onClick={handleBackgroundClick}
+            className={C}
+            renderCell={(photo) => (
+              <PhotoListRow
+                photo={photo}
+                selected={selectedIds.has(photo.id)}
+                active={activePhotoId === photo.id}
+                onClick={handleClick}
+                onDoubleClick={handleDoubleClick}
+                onContextMenu={handleContextMenu}
+                onDragStart={handleDragStart}
+              />
+            )}
+          />
+        </div>
         {overlays}
       </>
     );
@@ -163,32 +167,34 @@ export function LibraryGrid() {
 
   return (
     <>
-      <VirtualGrid
-        items={visible}
-        cellWidth={gridSize}
-        cellHeight={gridSize}
-        gap={8}
-        padding={12}
-        overscan={3}
-        getKey={getKey}
-        scrollToIndex={activeIndex >= 0 ? activeIndex : undefined}
-        onColumnsChange={setGridColumns}
-        onClick={handleBackgroundClick}
-        className={C}
-        renderCell={(photo) => (
-          <Thumbnail
-            photo={photo}
-            selected={selectedIds.has(photo.id)}
-            active={activePhotoId === photo.id}
-            size={gridSize}
-            onClick={handleClick}
-            onDoubleClick={handleDoubleClick}
-            onContextMenu={handleContextMenu}
-            onRatingChange={handleRate}
-            onDragStart={handleDragStart}
-          />
-        )}
-      />
+      <div className={`${C}-press`} onMouseDown={onSurfaceMouseDown}>
+        <VirtualGrid
+          items={visible}
+          cellWidth={gridSize}
+          cellHeight={gridSize}
+          gap={8}
+          padding={12}
+          overscan={3}
+          getKey={getKey}
+          scrollToIndex={activeIndex >= 0 ? activeIndex : undefined}
+          onColumnsChange={setGridColumns}
+          onClick={handleBackgroundClick}
+          className={C}
+          renderCell={(photo) => (
+            <Thumbnail
+              photo={photo}
+              selected={selectedIds.has(photo.id)}
+              active={activePhotoId === photo.id}
+              size={gridSize}
+              onClick={handleClick}
+              onDoubleClick={handleDoubleClick}
+              onContextMenu={handleContextMenu}
+              onRatingChange={handleRate}
+              onDragStart={handleDragStart}
+            />
+          )}
+        />
+      </div>
       {overlays}
     </>
   );

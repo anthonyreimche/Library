@@ -12,7 +12,7 @@ The **Library** module: where you browse, sort and cull a project's photos.
 - **Culling:** ratings, flags, colour labels, rotate, remove and the other
   Library shortcuts (Preferences ▸ Shortcuts), and the photo right-click
   menu.
-- **Toolbar:** import progress with Stop, rotate, Export Data (sidecars that
+- **Toolbar:** import progress with Stop, rotate, Export data (sidecars that
   carry ratings, labels and edits to another project) and Remove.
 
 Folders, Library Filters, Keywords, Info and Export are their own

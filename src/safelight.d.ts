@@ -11,6 +11,7 @@
 // is not on the type path; React types come from @types/react (dev only).
 
 import type {
+  ButtonHTMLAttributes,
   ComponentType,
   CSSProperties,
   DragEvent as ReactDragEvent,
@@ -26,11 +27,19 @@ export interface StoreApi<T> {
   subscribe(listener: (state: T, prev: T) => void): () => void;
 }
 
-/** A catalogue photo. The Library hands it to core's cells whole and reads only
- *  its id. */
+/** A catalogue photo. The Library hands it to core's cells whole; it reads the
+ *  id, and the folder and copy fields that decide whether a sidecar is written. */
 export interface CatalogPhoto {
   id: string;
   filename: string;
+  /** Null when the photo's folder isn't open in this project. */
+  directoryHandle: FileSystemDirectoryHandle | null;
+  /** The master's id, on a virtual copy. */
+  copyOf?: string;
+  /** The stack this photo belongs to, shown as its cover alone until expanded. */
+  stackId?: string;
+  /** Marks this photo as its stack's cover. */
+  stackCover?: true;
 }
 
 export interface CatalogStoreState {
@@ -75,6 +84,12 @@ export interface ProjectStoreState {
 
 export interface SettingsState {
   confirmRemovePhotos: boolean;
+}
+
+/** The person's rebinds, action id to combo; an action left out keeps its
+ *  default. */
+export interface KeybindingsState {
+  overrides: Record<string, string>;
 }
 
 export interface ThumbnailProps {
@@ -149,6 +164,41 @@ export interface SelectProps {
   ariaLabel?: string;
 }
 
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+
+export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: ButtonVariant;
+  size?: "sm" | "md";
+  /** Render as the selected/active state (accent fill), overriding the variant. */
+  active?: boolean;
+  /** Stretch to the container width. */
+  full?: boolean;
+}
+
+export interface SegmentedOption {
+  value: string;
+  label: ReactNode;
+  title?: string;
+}
+
+export interface SegmentedControlProps {
+  value: string;
+  onChange: (value: string) => void;
+  options: SegmentedOption[];
+  size?: "sm" | "md";
+}
+
+export interface ProgressBarProps {
+  /** 0..1. Ignored while `indeterminate`. */
+  value?: number;
+  /** A wait of unknown length: a segment slides along the track instead. */
+  indeterminate?: boolean;
+  /** Stay hidden until the bar has been shown this long, so a quick task never flashes it. */
+  delayMs?: number;
+  /** What is in progress, for screen readers, such as "Exporting". */
+  label?: string;
+}
+
 export interface PhotoActions {
   onContextMenu: (id: string, e: ReactMouseEvent) => void;
   overlays: ReactNode;
@@ -167,6 +217,9 @@ export interface ConfirmDialogOptions {
   title: string;
   message: string;
   confirmLabel?: string;
+  /** "danger" paints the confirm button in the destructive red and opens with
+   *  Cancel focused. */
+  variant?: "default" | "danger";
 }
 
 export interface AlertDialogOptions {
@@ -211,7 +264,10 @@ export interface SafelightAPI {
   registerStylesheet(c: StylesheetContribution): void;
   ui: {
     tokens: UiTokens;
+    Button: ComponentType<ButtonProps>;
     Select: ComponentType<SelectProps>;
+    SegmentedControl: ComponentType<SegmentedControlProps>;
+    ProgressBar: ComponentType<ProgressBarProps>;
     /** Resolves true on confirm. */
     confirmDialog(options: ConfirmDialogOptions): Promise<boolean>;
     alertDialog(options: AlertDialogOptions): Promise<void>;
@@ -229,6 +285,11 @@ export interface SafelightAPI {
     useUIStore: StoreApi<UIState>;
     useProjectStore: StoreApi<ProjectStoreState>;
     useSettings: StoreApi<SettingsState>;
+    useKeybindings: StoreApi<KeybindingsState>;
+  };
+  keybindings: {
+    /** An action's live combo, the person's rebind applied; "" when unbound. */
+    getBinding(actionId: string): string;
   };
   registry: {
     use<T>(selector: (s: RegistryState) => T): T;
@@ -237,11 +298,17 @@ export interface SafelightAPI {
     /** The photos the grid shows, in display order, every filter and sort
      *  applied. React hook. */
     useVisiblePhotos(): CatalogPhoto[];
+    /** The target photos in the catalogue's order: the selection, else the
+     *  active photo, else none. Core's keys and photo menu act on the same
+     *  photos, shown or not. React hook. Needs Safelight 3.2.8. */
+    useTargetPhotos(): CatalogPhoto[];
     /** The photo right-click menu and its dialogues. React hook. */
     usePhotoActions(): PhotoActions;
     /** Mounts the Library's culling shortcuts while the caller is mounted. */
     useCullingShortcuts(): void;
-    /** Writes `.safelight.json` sidecars; resolves with how many. */
+    /** Writes `.safelight.json` sidecars next to the photos' files; resolves
+     *  with how many were written. Virtual copies and photos with no open folder
+     *  are skipped, and a sidecar that fails is logged and left out of the count. */
     exportPhotoData(ids: string[]): Promise<number>;
     gridSize: { readonly min: number; readonly max: number; readonly step: number };
   };

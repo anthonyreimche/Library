@@ -3,21 +3,26 @@
 // the order given), and records every action called. Core's components are
 // small stand-ins with core's accessible names: each cell is a `data-photo-id`
 // element wired to the handlers it was given, the grid renders every item, a
-// slot renders a marker naming itself. Dialogues, the sidecar export and the
-// culling shortcuts record their calls.
+// slot renders a marker naming itself. The target photos follow core's rule:
+// the selection, else the active photo, in catalogue order. Dialogues, the
+// sidecar export and the culling shortcuts record their calls.
 
 import * as React from "react";
 import { create } from "zustand";
 import type {
   AlertDialogOptions,
+  ButtonProps,
   CatalogPhoto,
   CatalogStoreState,
   ConfirmDialogOptions,
   ModuleContribution,
   PhotoListRowProps,
+  KeybindingsState,
+  ProgressBarProps,
   ProjectStoreState,
   RegistryState,
   SafelightAPI,
+  SegmentedControlProps,
   SelectProps,
   SettingsState,
   SliderProps,
@@ -40,6 +45,13 @@ export const TOKENS: UiTokens = {
   textMuted: "var(--color-text-muted)",
   accent: "var(--color-accent)",
   labelRed: "var(--color-label-red)",
+};
+
+/** Core's default combos for the actions the toolbar names. */
+export const KEY_DEFAULTS: Record<string, string> = {
+  "photo.rotateCCW": "Alt+[",
+  "photo.rotateCW": "Alt+]",
+  "photo.remove": "Delete",
 };
 
 export const GRID_SIZE = { min: 100, max: 400, step: 20 } as const;
@@ -66,6 +78,7 @@ export interface Rig {
   project: StoreApi<ProjectStoreState>;
   settings: StoreApi<SettingsState>;
   registry: StoreApi<RegistryState>;
+  keybindings: StoreApi<KeybindingsState>;
   calls: Call[];
   confirms: ConfirmDialogOptions[];
   alerts: AlertDialogOptions[];
@@ -77,22 +90,55 @@ export interface Rig {
   stylesheets: StylesheetContribution[];
 }
 
-export function photo(id: string): CatalogPhoto {
-  return { id, filename: `${id}.jpg` };
+// jsdom has no File System Access API; core only passes the handle on.
+const FOLDER = { kind: "directory", name: "photos" } as FileSystemDirectoryHandle;
+
+export function photo(id: string, fields: Partial<CatalogPhoto> = {}): CatalogPhoto {
+  return { id, filename: `${id}.jpg`, directoryHandle: FOLDER, ...fields };
 }
 
+// Core's markup with no label and the value hidden: the padded row around the
+// track's wrap and its range input.
 function Slider({ ariaLabel, value, min, max, step, onChange }: SliderProps) {
   return (
-    <input
-      type="range"
-      aria-label={ariaLabel}
-      value={value}
-      min={min}
-      max={max}
-      step={step}
-      onChange={(e) => onChange(Number(e.target.value))}
-    />
+    <div className="flex items-center gap-2 py-0.5" data-testid="slider-row">
+      <div className="sl-slider-wrap">
+        <input
+          type="range"
+          aria-label={ariaLabel}
+          value={value}
+          min={min}
+          max={max}
+          step={step}
+          onChange={(e) => onChange(Number(e.target.value))}
+        />
+      </div>
+    </div>
   );
+}
+
+function Button({ variant = "secondary", size = "md", active: _active, full: _full, children, ...rest }: ButtonProps) {
+  return (
+    <button type="button" data-variant={variant} data-size={size} {...rest}>
+      {children}
+    </button>
+  );
+}
+
+function SegmentedControl({ value, onChange, options }: SegmentedControlProps) {
+  return (
+    <>
+      {options.map((o) => (
+        <button key={o.value} type="button" title={o.title} aria-pressed={value === o.value} onClick={() => onChange(o.value)}>
+          {o.label}
+        </button>
+      ))}
+    </>
+  );
+}
+
+function ProgressBar({ value, label }: ProgressBarProps) {
+  return <div role="progressbar" aria-label={label} aria-valuenow={Math.round((value ?? 0) * 100)} />;
 }
 
 function Slot({ name }: { name: string }) {
@@ -156,6 +202,7 @@ export function fakeApi({
   confirmRemovePhotos = true,
   confirmAnswer = true,
   exported = 1,
+  exportError,
 }: {
   photos?: CatalogPhoto[];
   /** The grid's photos, when they differ from the catalogue's (a filter). */
@@ -164,7 +211,10 @@ export function fakeApi({
   activePhotoId?: string | null;
   confirmRemovePhotos?: boolean;
   confirmAnswer?: boolean;
+  /** How many sidecars the export says it wrote. */
   exported?: number;
+  /** Makes the export reject with this instead. */
+  exportError?: Error;
 } = {}): Rig {
   const calls: Call[] = [];
   const confirms: ConfirmDialogOptions[] = [];
@@ -238,6 +288,7 @@ export function fakeApi({
 
   const settings = create<SettingsState>()(() => ({ confirmRemovePhotos }));
   const registry = create<RegistryState>()(() => ({ librarySorts: {} }));
+  const keybindings = create<KeybindingsState>()(() => ({ overrides: {} }));
 
   function Select({ value, onChange, groups, ariaLabel }: SelectProps) {
     sortMenus.push(groups ?? []);
@@ -262,7 +313,10 @@ export function fakeApi({
     registerStylesheet: (c) => void stylesheets.push(c),
     ui: {
       tokens: TOKENS,
+      Button,
       Select,
+      SegmentedControl,
+      ProgressBar,
       confirmDialog: async (options) => {
         confirms.push(options);
         return confirmAnswer;
@@ -276,12 +330,30 @@ export function fakeApi({
       Thumbnail: (props: ThumbnailProps) => <Cell kind="thumbnail" {...props} />,
       PhotoListRow: (props: PhotoListRowProps) => <Cell kind="row" {...props} />,
     },
-    stores: { useCatalogStore: catalog, useUIStore: ui, useProjectStore: project, useSettings: settings },
+    stores: {
+      useCatalogStore: catalog,
+      useUIStore: ui,
+      useProjectStore: project,
+      useSettings: settings,
+      useKeybindings: keybindings,
+    },
+    keybindings: {
+      getBinding: (actionId) => keybindings.getState().overrides[actionId] ?? KEY_DEFAULTS[actionId] ?? "",
+    },
     registry: { use: (selector) => registry(selector) },
     catalog: {
       useVisiblePhotos: () => {
         const all = catalog((s) => s.photos);
         return visible ?? all;
+      },
+      useTargetPhotos: () => {
+        const all = catalog((s) => s.photos);
+        const selection = catalog((s) => s.selectedIds);
+        const active = catalog((s) => s.activePhotoId);
+        return React.useMemo(() => {
+          const ids = selection.size > 0 ? selection : new Set(active ? [active] : []);
+          return all.filter((p) => ids.has(p.id));
+        }, [all, selection, active]);
       },
       usePhotoActions: () => ({
         onContextMenu: (id) => void calls.push(["contextMenu", id]),
@@ -295,6 +367,7 @@ export function fakeApi({
       },
       exportPhotoData: async (ids) => {
         calls.push(["exportPhotoData", ids]);
+        if (exportError) throw exportError;
         return exported;
       },
       gridSize: GRID_SIZE,
@@ -308,6 +381,7 @@ export function fakeApi({
     project,
     settings,
     registry,
+    keybindings,
     calls,
     confirms,
     alerts,
