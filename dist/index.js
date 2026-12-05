@@ -85,25 +85,13 @@ async function g(e) {
 	}
 }
 function _() {
-	let { useUIStore: n, useCatalogStore: r, useProjectStore: d, useSettings: f } = t.stores, { Slider: _ } = t.components, { Button: v, Select: y, SegmentedControl: b, ProgressBar: x } = t.ui, S = n((e) => e.viewMode), C = n((e) => e.setViewMode), w = n((e) => e.gridSize), T = n((e) => e.setGridSize), E = n((e) => e.sortField), D = n((e) => e.sortDirection), O = n((e) => e.setSort), k = r((e) => e.removePhotos), A = r((e) => e.rotatePhotos), j = r((e) => e.selectedIds), M = d((e) => e.stopImport), N = d((e) => e.importDone), P = d((e) => e.importTotal), F = P > 0 && N < P, [I, L] = e.useState(!1);
-	I && !F && L(!1);
-	let R = i(p), z = t.registry.use((e) => e.librarySorts), B = e.useMemo(() => Object.values(z), [z]), V = t.catalog.useVisiblePhotos(), H = t.catalog.useTargetPhotos(), U = e.useMemo(() => H.map((e) => e.id), [H]), W = h("Rotate counter-clockwise", c), G = h("Rotate clockwise", l), K = h("Remove from catalogue", u), q = async () => {
-		let e = U;
-		if (e.length !== 0) {
-			if (f.getState().confirmRemovePhotos) {
-				let n = e.length, r = n === 1 ? "" : "s";
-				if (!await t.ui.confirmDialog({
-					title: "Remove from catalogue",
-					message: `Remove ${n} photo${r} from the catalogue? ${n === 1 ? "Its" : "Their"} edits, ratings and labels are discarded. The original file${r} on disk won't be deleted.`,
-					confirmLabel: "Remove",
-					variant: "danger"
-				})) return;
-			}
-			k(e);
-		}
-	}, J = async () => {
-		if (H.length === 0) return;
-		let e = `photo${H.length === 1 ? "" : "s"}`, { written: n, failed: r } = await g(H), i = `Wrote ${n} sidecar file${n === 1 ? "" : "s"} (“<name>.safelight.json”) next to the selected ${e}.`, a = "Move the photos with their sidecars and the next project to scan them will pick up the ratings, labels and edits.";
+	let { useUIStore: n, useCatalogStore: r, useProjectStore: d } = t.stores, { Slider: f } = t.components, { Button: _, Select: v, SegmentedControl: y, ProgressBar: b } = t.ui, x = n((e) => e.viewMode), S = n((e) => e.setViewMode), C = n((e) => e.gridSize), w = n((e) => e.setGridSize), T = n((e) => e.sortField), E = n((e) => e.sortDirection), D = n((e) => e.setSort), O = r((e) => e.rotatePhotos), k = r((e) => e.selectedIds), A = d((e) => e.stopImport), j = d((e) => e.importDone), M = d((e) => e.importTotal), N = M > 0 && j < M, [P, F] = e.useState(!1);
+	P && !N && F(!1);
+	let I = i(p), L = t.registry.use((e) => e.librarySorts), R = e.useMemo(() => Object.values(L), [L]), z = t.catalog.useVisiblePhotos(), B = t.catalog.useTargetPhotos(), V = e.useMemo(() => B.map((e) => e.id), [B]), H = h("Rotate counter-clockwise", c), U = h("Rotate clockwise", l), W = h("Remove from catalogue", u), G = () => {
+		V.length > 0 && t.catalog.removeFromCatalog(V);
+	}, K = async () => {
+		if (B.length === 0) return;
+		let e = `photo${B.length === 1 ? "" : "s"}`, { written: n, failed: r } = await g(B), i = `Wrote ${n} sidecar file${n === 1 ? "" : "s"} (“<name>.safelight.json”) next to the selected ${e}.`, a = "Move the photos with their sidecars and the next project to scan them will pick up the ratings, labels and edits.";
 		await t.ui.alertDialog({
 			title: "Export data",
 			message: r === 0 ? `${i} ${a}` : n === 0 ? `Couldn't write the sidecar file${r === 1 ? "" : "s"} next to the selected ${e}. Check that the folder isn't read-only or full, then try again.` : `${i} Couldn't write ${r}. ${a}`
@@ -111,84 +99,84 @@ function _() {
 	};
 	return /* @__PURE__ */ e.createElement("div", {
 		className: s,
-		onMouseDown: R
-	}, F && /* @__PURE__ */ e.createElement("div", {
+		onMouseDown: I
+	}, N && /* @__PURE__ */ e.createElement("div", {
 		className: `${s}-progress`,
-		title: `Importing ${N} / ${P}`
-	}, /* @__PURE__ */ e.createElement(x, {
-		value: N / P,
+		title: `Importing ${j} / ${M}`
+	}, /* @__PURE__ */ e.createElement(b, {
+		value: j / M,
 		label: "Importing"
 	})), /* @__PURE__ */ e.createElement("div", { className: `${s}-group` }, /* @__PURE__ */ e.createElement("div", { className: `${s}-slot` }, /* @__PURE__ */ e.createElement(t.components.Slot, { name: "library-toolbar" })), /* @__PURE__ */ e.createElement("span", {
 		className: `${s}-status`,
 		role: "status",
 		"aria-live": "polite"
-	}, F ? I ? `Stopping… ${N}/${P}` : `Importing ${N}/${P}…` : `${m(V.length, "photo")}${j.size > 0 ? ` · ${j.size} selected` : ""}`), F && /* @__PURE__ */ e.createElement(v, {
+	}, N ? P ? `Stopping… ${j}/${M}` : `Importing ${j}/${M}…` : `${m(z.length, "photo")}${k.size > 0 ? ` · ${k.size} selected` : ""}`), N && /* @__PURE__ */ e.createElement(_, {
 		variant: "secondary",
 		size: "sm",
-		disabled: I,
+		disabled: P,
 		onClick: () => {
-			L(!0), M();
+			F(!0), A();
 		},
-		title: I ? "Stopping: the photos already being read finish first" : "Stop importing new photos (already-imported photos are kept)"
-	}, "Stop"), U.length > 0 && /* @__PURE__ */ e.createElement(e.Fragment, null, /* @__PURE__ */ e.createElement(v, {
+		title: P ? "Stopping: the photos already being read finish first" : "Stop importing new photos (already-imported photos are kept)"
+	}, "Stop"), V.length > 0 && /* @__PURE__ */ e.createElement(e.Fragment, null, /* @__PURE__ */ e.createElement(_, {
 		variant: "secondary",
 		size: "sm",
-		onClick: () => void A(U, -90),
-		title: W,
+		onClick: () => void O(V, -90),
+		title: H,
 		"aria-label": "Rotate counter-clockwise"
-	}, /* @__PURE__ */ e.createElement("span", { "aria-hidden": "true" }, "⟲")), /* @__PURE__ */ e.createElement(v, {
+	}, /* @__PURE__ */ e.createElement("span", { "aria-hidden": "true" }, "⟲")), /* @__PURE__ */ e.createElement(_, {
 		variant: "secondary",
 		size: "sm",
-		onClick: () => void A(U, 90),
-		title: G,
+		onClick: () => void O(V, 90),
+		title: U,
 		"aria-label": "Rotate clockwise"
-	}, /* @__PURE__ */ e.createElement("span", { "aria-hidden": "true" }, "⟳")), /* @__PURE__ */ e.createElement(v, {
+	}, /* @__PURE__ */ e.createElement("span", { "aria-hidden": "true" }, "⟳")), /* @__PURE__ */ e.createElement(_, {
 		variant: "secondary",
 		size: "sm",
-		onClick: () => void J(),
+		onClick: () => void K(),
 		title: "Write .safelight.json sidecars (ratings, labels, edits) next to the selected files so the data follows them to another project"
-	}, "Export data…"), /* @__PURE__ */ e.createElement(v, {
+	}, "Export data…"), /* @__PURE__ */ e.createElement(_, {
 		variant: "secondary",
 		size: "sm",
-		onClick: () => void q(),
-		title: K
-	}, "Remove"))), /* @__PURE__ */ e.createElement("div", { className: `${s}-group` }, /* @__PURE__ */ e.createElement("div", { className: `${s}-controls` }, /* @__PURE__ */ e.createElement("div", { className: `${s}-sort` }, /* @__PURE__ */ e.createElement(y, {
-		value: E,
-		onChange: (e) => O(e, D),
+		onClick: G,
+		title: W
+	}, "Remove"))), /* @__PURE__ */ e.createElement("div", { className: `${s}-group` }, /* @__PURE__ */ e.createElement("div", { className: `${s}-controls` }, /* @__PURE__ */ e.createElement("div", { className: `${s}-sort` }, /* @__PURE__ */ e.createElement(v, {
+		value: T,
+		onChange: (e) => D(e, E),
 		ariaLabel: "Sort photos by",
 		style: { width: "auto" },
-		groups: [{ items: a }, ...B.length > 0 ? [{
+		groups: [{ items: a }, ...R.length > 0 ? [{
 			title: "Metadata",
-			items: B.map((e) => ({
+			items: R.map((e) => ({
 				value: e.id,
 				label: e.label
 			}))
 		}] : []]
-	}), /* @__PURE__ */ e.createElement(v, {
+	}), /* @__PURE__ */ e.createElement(_, {
 		variant: "secondary",
 		size: "sm",
-		onClick: () => O(E, D === "asc" ? "desc" : "asc"),
-		title: D === "asc" ? "Ascending" : "Descending",
-		"aria-label": `Sort direction: ${D === "asc" ? "ascending" : "descending"}`
-	}, /* @__PURE__ */ e.createElement("span", { "aria-hidden": "true" }, D === "asc" ? "↑" : "↓"))), /* @__PURE__ */ e.createElement("div", {
+		onClick: () => D(T, E === "asc" ? "desc" : "asc"),
+		title: E === "asc" ? "Ascending" : "Descending",
+		"aria-label": `Sort direction: ${E === "asc" ? "ascending" : "descending"}`
+	}, /* @__PURE__ */ e.createElement("span", { "aria-hidden": "true" }, E === "asc" ? "↑" : "↓"))), /* @__PURE__ */ e.createElement("div", {
 		className: `${s}-view`,
 		role: "group",
 		"aria-label": "View mode"
-	}, /* @__PURE__ */ e.createElement(b, {
+	}, /* @__PURE__ */ e.createElement(y, {
 		size: "sm",
-		value: S,
-		onChange: (e) => C(e === "list" ? "list" : "grid"),
+		value: x,
+		onChange: (e) => S(e === "list" ? "list" : "grid"),
 		options: o
-	}))), S === "grid" && /* @__PURE__ */ e.createElement("div", { className: `${s}-size` }, /* @__PURE__ */ e.createElement(_, {
+	}))), x === "grid" && /* @__PURE__ */ e.createElement("div", { className: `${s}-size` }, /* @__PURE__ */ e.createElement(f, {
 		label: "",
 		ariaLabel: "Thumbnail size",
 		hideValue: !0,
-		value: w,
+		value: C,
 		min: t.catalog.gridSize.min,
 		max: t.catalog.gridSize.max,
 		step: t.catalog.gridSize.step,
 		defaultValue: 200,
-		onChange: T
+		onChange: w
 	}))));
 }
 //#endregion

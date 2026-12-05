@@ -53,7 +53,6 @@ export interface CatalogStoreState {
   deselectAll(): void;
   setActivePhoto(id: string | null): void;
   setRating(id: string, rating: number): Promise<void>;
-  removePhotos(ids: string[]): Promise<void>;
   rotatePhotos(ids: string[], degrees: number): Promise<void>;
 }
 
@@ -306,6 +305,10 @@ export interface SafelightAPI {
     usePhotoActions(): PhotoActions;
     /** Mounts the Library's culling shortcuts while the caller is mounted. */
     useCullingShortcuts(): void;
+    /** Remove photos from the catalogue as core's Remove does: after its
+     *  confirmation, in its words, when Preferences asks for one. The files are
+     *  never touched. Needs Safelight 3.2.10. */
+    removeFromCatalog(ids: string[]): Promise<void>;
     /** Writes `.safelight.json` sidecars next to the photos' files; resolves
      *  with how many were written. Virtual copies and photos with no open folder
      *  are skipped, and a sidecar that fails is logged and left out of the count. */

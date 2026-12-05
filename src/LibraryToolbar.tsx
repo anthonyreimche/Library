@@ -86,7 +86,7 @@ async function exportPhotoDataReport(
 }
 
 export function LibraryToolbar() {
-  const { useUIStore, useCatalogStore, useProjectStore, useSettings } = api.stores;
+  const { useUIStore, useCatalogStore, useProjectStore } = api.stores;
   const { Slider } = api.components;
   const { Button, Select, SegmentedControl, ProgressBar } = api.ui;
   const viewMode = useUIStore((s) => s.viewMode);
@@ -96,7 +96,6 @@ export function LibraryToolbar() {
   const sortField = useUIStore((s) => s.sortField);
   const sortDirection = useUIStore((s) => s.sortDirection);
   const setSort = useUIStore((s) => s.setSort);
-  const removePhotos = useCatalogStore((s) => s.removePhotos);
   const rotatePhotos = useCatalogStore((s) => s.rotatePhotos);
   const selectedIds = useCatalogStore((s) => s.selectedIds);
   const stopImport = useProjectStore((s) => s.stopImport);
@@ -121,22 +120,9 @@ export function LibraryToolbar() {
   const rotateCwTitle = useShortcutTitle("Rotate clockwise", ROTATE_CW);
   const removeTitle = useShortcutTitle("Remove from catalogue", REMOVE);
 
-  // Core's Remove (the Delete key and the photo menu) asks in these words.
-  const handleRemove = async () => {
-    const ids = targets;
-    if (ids.length === 0) return;
-    if (useSettings.getState().confirmRemovePhotos) {
-      const n = ids.length;
-      const s = n === 1 ? "" : "s";
-      const ok = await api.ui.confirmDialog({
-        title: "Remove from catalogue",
-        message: `Remove ${n} photo${s} from the catalogue? ${n === 1 ? "Its" : "Their"} edits, ratings and labels are discarded. The original file${s} on disk won't be deleted.`,
-        confirmLabel: "Remove",
-        variant: "danger",
-      });
-      if (!ok) return;
-    }
-    void removePhotos(ids);
+  // Core's Remove, as the Delete key and the photo menu: its question and words.
+  const handleRemove = () => {
+    if (targets.length > 0) void api.catalog.removeFromCatalog(targets);
   };
 
   // Core's Export data (the photo menu) answers in these words.
@@ -222,7 +208,7 @@ export function LibraryToolbar() {
             >
               Export data…
             </Button>
-            <Button variant="secondary" size="sm" onClick={() => void handleRemove()} title={removeTitle}>
+            <Button variant="secondary" size="sm" onClick={handleRemove} title={removeTitle}>
               Remove
             </Button>
           </>

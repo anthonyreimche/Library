@@ -123,41 +123,13 @@ describe("LibraryToolbar", () => {
     ]);
   });
 
-  it("asks before removing when Preferences say so, and removes on yes", async () => {
+  it("removes through core's Remove, which asks in core's words", async () => {
     const r = rig({ selectedIds: ["a", "b"] });
     render(<LibraryToolbar />);
     fireEvent.click(screen.getByRole("button", { name: "Remove" }));
     await flush();
-    expect(r.confirms).toEqual([
-      {
-        title: "Remove from catalogue",
-        message:
-          "Remove 2 photos from the catalogue? Their edits, ratings and labels are discarded. The original files on disk won't be deleted.",
-        confirmLabel: "Remove",
-        variant: "danger",
-      },
-    ]);
-    expect(r.calls).toEqual([["removePhotos", ["a", "b"]]]);
-  });
-
-  it("keeps the photos when the person cancels", async () => {
-    const r = rig({ selectedIds: ["a"], confirmAnswer: false });
-    render(<LibraryToolbar />);
-    fireEvent.click(screen.getByRole("button", { name: "Remove" }));
-    await flush();
-    expect(r.confirms[0].message).toBe(
-      "Remove 1 photo from the catalogue? Its edits, ratings and labels are discarded. The original file on disk won't be deleted.",
-    );
-    expect(r.calls).toEqual([]);
-  });
-
-  it("removes without asking when Preferences say not to", async () => {
-    const r = rig({ selectedIds: ["a"], confirmRemovePhotos: false });
-    render(<LibraryToolbar />);
-    fireEvent.click(screen.getByRole("button", { name: "Remove" }));
-    await flush();
     expect(r.confirms).toEqual([]);
-    expect(r.calls).toEqual([["removePhotos", ["a"]]]);
+    expect(r.calls).toEqual([["removeFromCatalog", ["a", "b"]]]);
   });
 
   it("writes the sidecars and says how many", async () => {
@@ -349,13 +321,10 @@ describe("LibraryToolbar", () => {
     fireEvent.click(screen.getByRole("button", { name: "Export data…" }));
     fireEvent.click(screen.getByRole("button", { name: "Remove" }));
     await flush();
-    expect(r.confirms[0].message).toBe(
-      "Remove 3 photos from the catalogue? Their edits, ratings and labels are discarded. The original files on disk won't be deleted.",
-    );
     expect(r.calls).toEqual([
       ["rotatePhotos", ["a", "c", "d"], 90],
       ["exportPhotoData", ["a", "c", "d"]],
-      ["removePhotos", ["a", "c", "d"]],
+      ["removeFromCatalog", ["a", "c", "d"]],
     ]);
   });
 
@@ -373,12 +342,9 @@ describe("LibraryToolbar", () => {
     fireEvent.click(screen.getByRole("button", { name: "Rotate clockwise" }));
     fireEvent.click(screen.getByRole("button", { name: "Remove" }));
     await flush();
-    expect(r.confirms[0].message).toBe(
-      "Remove 2 photos from the catalogue? Their edits, ratings and labels are discarded. The original files on disk won't be deleted.",
-    );
     expect(r.calls).toEqual([
       ["rotatePhotos", ["a", "b"], 90],
-      ["removePhotos", ["a", "b"]],
+      ["removeFromCatalog", ["a", "b"]],
     ]);
   });
 

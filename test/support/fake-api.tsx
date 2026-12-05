@@ -63,7 +63,7 @@ export type Call =
   | ["deselectAll"]
   | ["setActivePhoto", string | null]
   | ["setRating", string, number]
-  | ["removePhotos", string[]]
+  | ["removeFromCatalog", string[]]
   | ["rotatePhotos", string[], number]
   | ["setActiveModule", string]
   | ["clearFilters"]
@@ -259,7 +259,6 @@ export function fakeApi({
       set({ activePhotoId: id });
     },
     setRating: async (id, rating) => void calls.push(["setRating", id, rating]),
-    removePhotos: async (ids) => void calls.push(["removePhotos", ids]),
     rotatePhotos: async (ids, degrees) => void calls.push(["rotatePhotos", ids, degrees]),
   }));
 
@@ -365,6 +364,7 @@ export function fakeApi({
           return () => void culling--;
         }, []);
       },
+      removeFromCatalog: async (ids) => void calls.push(["removeFromCatalog", ids]),
       exportPhotoData: async (ids) => {
         calls.push(["exportPhotoData", ids]);
         if (exportError) throw exportError;

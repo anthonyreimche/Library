@@ -13,7 +13,8 @@ The **Library** module: where you browse, sort and cull a project's photos.
   Library shortcuts (Preferences ▸ Shortcuts), and the photo right-click
   menu.
 - **Toolbar:** import progress with Stop, rotate, Export data (sidecars that
-  carry ratings, labels and edits to another project) and Remove.
+  carry ratings, labels and edits to another project) and Remove, which asks
+  as the Delete key does. Needs Safelight 3.2.10.
 
 Folders, Library Filters, Keywords, Info and Export are their own
 extensions, docked around the grid.
