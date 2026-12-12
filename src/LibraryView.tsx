@@ -23,9 +23,6 @@ export function LibraryView() {
 
 export function LibraryStatusBar() {
   const count = api.stores.useCatalogStore((s) => s.photos.length);
-  return (
-    <span>
-      {count} photo{count !== 1 && "s"} in catalogue
-    </span>
-  );
+  const t = api.i18n.useT();
+  return <span>{t("{count} photos in catalogue", { count })}</span>;
 }

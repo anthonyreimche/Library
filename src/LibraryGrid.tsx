@@ -31,6 +31,7 @@ export function LibraryGrid() {
   const { useCatalogStore, useUIStore } = api.stores;
   const { Thumbnail, PhotoListRow, VirtualGrid } = api.components;
   const { Button } = api.ui;
+  const t = api.i18n.useT();
   const photos = useCatalogStore((s) => s.photos);
   const selectedIds = useCatalogStore((s) => s.selectedIds);
   const activePhotoId = useCatalogStore((s) => s.activePhotoId);
@@ -117,7 +118,7 @@ export function LibraryGrid() {
   if (photos.length === 0) {
     return (
       <div className={`${C}-empty`} onMouseDown={onEmptyMouseDown}>
-        <p className={`${C}-empty-title`}>No photos imported</p>
+        <p className={`${C}-empty-title`}>{t("No photos imported")}</p>
       </div>
     );
   }
@@ -125,9 +126,9 @@ export function LibraryGrid() {
   if (visible.length === 0) {
     return (
       <div className={`${C}-empty`} onMouseDown={onEmptyMouseDown}>
-        <p className={`${C}-empty-title`}>No photos match the current filter</p>
+        <p className={`${C}-empty-title`}>{t("No photos match the current filter")}</p>
         <Button variant="secondary" size="md" onClick={clearFilters}>
-          Clear filters
+          {t("Clear filters")}
         </Button>
       </div>
     );

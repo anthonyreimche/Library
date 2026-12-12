@@ -60,13 +60,41 @@ const BARE = `.${C}, .${C}-group, .${C}-controls, .${C}-sort, .${C}-view, .${C}-
 const isBareToolbar = (target: Element) =>
   target.matches(BARE) || (target.closest(`.${C}-size`) !== null && !target.closest("input"));
 
-const plural = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
-
 /** `label` with action `actionId`'s live shortcut, as core's tooltips write it. */
 function useShortcutTitle(label: string, actionId: string): string {
   api.stores.useKeybindings((s) => s.overrides[actionId]);
   const combo = api.keybindings.getBinding(actionId);
   return combo ? `${label} (${combo})` : label;
+}
+
+/** The Export data answer for `targets` photos, in core's words. One photo
+ *  can't be partly written, so its messages name the photo in the singular. */
+function exportDataMessage(targets: number, written: number, failed: number): string {
+  const { t } = api.i18n;
+  const one = targets === 1;
+  if (failed === 0)
+    return one
+      ? t(
+          "Wrote {count} sidecar files (“<name>.safelight.json”) next to the selected photo. Move the photos with their sidecars and the next project to scan them will pick up the ratings, labels and edits.",
+          { count: written },
+        )
+      : t(
+          "Wrote {count} sidecar files (“<name>.safelight.json”) next to the selected photos. Move the photos with their sidecars and the next project to scan them will pick up the ratings, labels and edits.",
+          { count: written },
+        );
+  if (written === 0)
+    return one
+      ? t(
+          "Couldn't write the sidecar file next to the selected photo. Check that the folder isn't read-only or full, then try again.",
+        )
+      : t(
+          "Couldn't write the sidecar files next to the selected photos. Check that the folder isn't read-only or full, then try again.",
+          { count: failed },
+        );
+  return t(
+    "Wrote {count} sidecar files (“<name>.safelight.json”) next to the selected photos. Couldn't write {failed}. Move the photos with their sidecars and the next project to scan them will pick up the ratings, labels and edits.",
+    { count: written, failed },
+  );
 }
 
 /** Core's Export data report for `photos`, from the written count the API returns:
@@ -107,6 +135,7 @@ export function LibraryToolbar() {
   const [stopping, setStopping] = React.useState(false);
   if (stopping && !importing) setStopping(false);
   const onSurfaceMouseDown = useBareSurfacePress(isBareToolbar);
+  const t = api.i18n.useT();
   const sortRecord = api.registry.use((s) => s.librarySorts);
   const librarySorts = React.useMemo(() => Object.values(sortRecord), [sortRecord]);
 
@@ -116,9 +145,9 @@ export function LibraryToolbar() {
   const visible = api.catalog.useVisiblePhotos();
   const targetPhotos = api.catalog.useTargetPhotos();
   const targets = React.useMemo(() => targetPhotos.map((p) => p.id), [targetPhotos]);
-  const rotateCcwTitle = useShortcutTitle("Rotate counter-clockwise", ROTATE_CCW);
-  const rotateCwTitle = useShortcutTitle("Rotate clockwise", ROTATE_CW);
-  const removeTitle = useShortcutTitle("Remove from catalogue", REMOVE);
+  const rotateCcwTitle = useShortcutTitle(t("Rotate counter-clockwise"), ROTATE_CCW);
+  const rotateCwTitle = useShortcutTitle(t("Rotate clockwise"), ROTATE_CW);
+  const removeTitle = useShortcutTitle(t("Remove from catalogue"), REMOVE);
 
   // Core's Remove, as the Delete key and the photo menu: its question and words.
   const handleRemove = () => {
@@ -128,27 +157,18 @@ export function LibraryToolbar() {
   // Core's Export data (the photo menu) answers in these words.
   const handleExportData = async () => {
     if (targetPhotos.length === 0) return;
-    const photos = `photo${targetPhotos.length === 1 ? "" : "s"}`;
     const { written, failed } = await exportPhotoDataReport(targetPhotos);
-    const wrote = `Wrote ${written} sidecar file${written === 1 ? "" : "s"} (“<name>.safelight.json”) next to the selected ${photos}.`;
-    const guidance =
-      "Move the photos with their sidecars and the next project to scan them will pick up the ratings, labels and edits.";
     await api.ui.alertDialog({
-      title: "Export data",
-      message:
-        failed === 0
-          ? `${wrote} ${guidance}`
-          : written === 0
-            ? `Couldn't write the sidecar file${failed === 1 ? "" : "s"} next to the selected ${photos}. Check that the folder isn't read-only or full, then try again.`
-            : `${wrote} Couldn't write ${failed}. ${guidance}`,
+      title: api.i18n.t("Export data"),
+      message: exportDataMessage(targetPhotos.length, written, failed),
     });
   };
 
   return (
     <div className={C} onMouseDown={onSurfaceMouseDown}>
       {importing && (
-        <div className={`${C}-progress`} title={`Importing ${importDone} / ${importTotal}`}>
-          <ProgressBar value={importDone / importTotal} label="Importing" />
+        <div className={`${C}-progress`} title={t("Importing {done} / {total}", { done: importDone, total: importTotal })}>
+          <ProgressBar value={importDone / importTotal} label={t("Importing")} />
         </div>
       )}
       <div className={`${C}-group`}>
@@ -158,9 +178,14 @@ export function LibraryToolbar() {
         <span className={`${C}-status`} role="status" aria-live="polite">
           {importing
             ? stopping
-              ? `Stopping… ${importDone}/${importTotal}`
-              : `Importing ${importDone}/${importTotal}…`
-            : `${plural(visible.length, "photo")}${selectedIds.size > 0 ? ` · ${selectedIds.size} selected` : ""}`}
+              ? t("Stopping… {done}/{total}", { done: importDone, total: importTotal })
+              : t("Importing {done}/{total}…", { done: importDone, total: importTotal })
+            : selectedIds.size > 0
+              ? t("{photos} · {count} selected", {
+                  photos: t("{count} photos", { count: visible.length }),
+                  count: selectedIds.size,
+                })
+              : t("{count} photos", { count: visible.length })}
         </span>
         {importing && (
           <Button
@@ -173,11 +198,11 @@ export function LibraryToolbar() {
             }}
             title={
               stopping
-                ? "Stopping: the photos already being read finish first"
-                : "Stop importing new photos (already-imported photos are kept)"
+                ? t("Stopping: the photos already being read finish first")
+                : t("Stop importing new photos (already-imported photos are kept)")
             }
           >
-            Stop
+            {t("Stop")}
           </Button>
         )}
         {targets.length > 0 && (
@@ -187,7 +212,7 @@ export function LibraryToolbar() {
               size="sm"
               onClick={() => void rotatePhotos(targets, -90)}
               title={rotateCcwTitle}
-              aria-label="Rotate counter-clockwise"
+              aria-label={t("Rotate counter-clockwise")}
             >
               <span aria-hidden="true">{"⟲"}</span>
             </Button>
@@ -196,7 +221,7 @@ export function LibraryToolbar() {
               size="sm"
               onClick={() => void rotatePhotos(targets, 90)}
               title={rotateCwTitle}
-              aria-label="Rotate clockwise"
+              aria-label={t("Rotate clockwise")}
             >
               <span aria-hidden="true">{"⟳"}</span>
             </Button>
@@ -204,12 +229,14 @@ export function LibraryToolbar() {
               variant="secondary"
               size="sm"
               onClick={() => void handleExportData()}
-              title="Write .safelight.json sidecars (ratings, labels, edits) next to the selected files so the data follows them to another project"
+              title={t(
+                "Write .safelight.json sidecars (ratings, labels, edits) next to the selected files so the data follows them to another project",
+              )}
             >
-              Export data…
+              {t("Export data…")}
             </Button>
             <Button variant="secondary" size="sm" onClick={handleRemove} title={removeTitle}>
-              Remove
+              {t("Remove")}
             </Button>
           </>
         )}
@@ -221,12 +248,12 @@ export function LibraryToolbar() {
             <Select
               value={sortField}
               onChange={(v) => setSort(v, sortDirection)}
-              ariaLabel="Sort photos by"
+              ariaLabel={t("Sort photos by")}
               style={{ width: "auto" }}
               groups={[
-                { items: SORT_OPTIONS },
+                { items: SORT_OPTIONS.map((o) => ({ value: o.value, label: t(o.label) })) },
                 ...(librarySorts.length > 0
-                  ? [{ title: "Metadata", items: librarySorts.map((o) => ({ value: o.id, label: o.label })) }]
+                  ? [{ title: t("Metadata"), items: librarySorts.map((o) => ({ value: o.id, label: o.label })) }]
                   : []),
               ]}
             />
@@ -234,19 +261,19 @@ export function LibraryToolbar() {
               variant="secondary"
               size="sm"
               onClick={() => setSort(sortField, sortDirection === "asc" ? "desc" : "asc")}
-              title={sortDirection === "asc" ? "Ascending" : "Descending"}
-              aria-label={`Sort direction: ${sortDirection === "asc" ? "ascending" : "descending"}`}
+              title={sortDirection === "asc" ? t("Ascending") : t("Descending")}
+              aria-label={sortDirection === "asc" ? t("Sort direction: ascending") : t("Sort direction: descending")}
             >
               <span aria-hidden="true">{sortDirection === "asc" ? "↑" : "↓"}</span>
             </Button>
           </div>
 
-          <div className={`${C}-view`} role="group" aria-label="View mode">
+          <div className={`${C}-view`} role="group" aria-label={t("View mode")}>
             <SegmentedControl
               size="sm"
               value={viewMode}
               onChange={(v) => setViewMode(v === "list" ? "list" : "grid")}
-              options={VIEW_MODES}
+              options={VIEW_MODES.map((o) => ({ value: o.value, label: t(o.label) }))}
             />
           </div>
         </div>
@@ -255,7 +282,7 @@ export function LibraryToolbar() {
           <div className={`${C}-size`}>
             <Slider
               label=""
-              ariaLabel="Thumbnail size"
+              ariaLabel={t("Thumbnail size")}
               hideValue
               value={gridSize}
               min={api.catalog.gridSize.min}

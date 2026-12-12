@@ -5,8 +5,12 @@
 // element wired to the handlers it was given, the grid renders every item, a
 // slot renders a marker naming itself. The target photos follow core's rule:
 // the selection, else the active photo, in catalogue order. Dialogues, the
-// sidecar export and the culling shortcuts record their calls.
+// sidecar export and the culling shortcuts record their calls. Text comes from
+// the locale files as core reads them, English by default.
 
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import * as React from "react";
 import { create } from "zustand";
 import type {
@@ -56,6 +60,24 @@ export const KEY_DEFAULTS: Record<string, string> = {
 
 export const GRID_SIZE = { min: 100, max: 400, step: 20 } as const;
 
+/** A locale file's message: text, or one text per plural category of `count`. */
+export type Message = string | ({ other: string } & Partial<Record<string, string>>);
+type Values = Readonly<Record<string, string | number>>;
+
+const LOCALES = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "locales");
+export const locale = (code: string): Record<string, Message> =>
+  JSON.parse(readFileSync(join(LOCALES, `${code}.json`), "utf8"));
+
+/** `message` as core shows it in `language`: the plural form `count` picks, then
+ *  `{name}` placeholders filled. */
+function format(message: Message, values: Values | undefined, language: string): string {
+  const text =
+    typeof message === "string"
+      ? message
+      : (message[new Intl.PluralRules(language).select(Number(values?.count))] ?? message.other);
+  return text.replace(/\{(\w+)\}/g, (token, name: string) => (values?.[name] === undefined ? token : String(values[name])));
+}
+
 export type Call =
   | ["select", string]
   | ["toggleSelect", string]
@@ -88,6 +110,8 @@ export interface Rig {
   cullingMounted(): number;
   modules: ModuleContribution[];
   stylesheets: StylesheetContribution[];
+  /** Every key the extension asked api.i18n for, in any language. */
+  asked: Set<string>;
 }
 
 // jsdom has no File System Access API; core only passes the handle on.
@@ -203,6 +227,8 @@ export function fakeApi({
   confirmAnswer = true,
   exported = 1,
   exportError,
+  language = "en",
+  messages = locale("en"),
 }: {
   photos?: CatalogPhoto[];
   /** The grid's photos, when they differ from the catalogue's (a filter). */
@@ -215,7 +241,15 @@ export function fakeApi({
   exported?: number;
   /** Makes the export reject with this instead. */
   exportError?: Error;
+  language?: string;
+  /** The locale file core would read for `language`. */
+  messages?: Record<string, Message>;
 } = {}): Rig {
+  const asked = new Set<string>();
+  const t = (key: string, values?: Values): string => {
+    asked.add(key);
+    return format(messages[key] ?? key, values, language);
+  };
   const calls: Call[] = [];
   const confirms: ConfirmDialogOptions[] = [];
   const alerts: AlertDialogOptions[] = [];
@@ -322,6 +356,13 @@ export function fakeApi({
       },
       alertDialog: async (options) => void alerts.push(options),
     },
+    i18n: {
+      t,
+      useT: () => t,
+      language: () => language,
+      useLanguage: () => language,
+      onChange: () => () => {},
+    },
     components: {
       Slider,
       Slot,
@@ -389,5 +430,6 @@ export function fakeApi({
     cullingMounted: () => culling,
     modules,
     stylesheets,
+    asked,
   };
 }

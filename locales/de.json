@@ -1,0 +1,61 @@
+{
+  "Library": "Bibliothek",
+  "{count} photos in catalogue": {
+    "one": "{count} Foto im Katalog",
+    "other": "{count} Fotos im Katalog"
+  },
+  "{count} photos": {
+    "one": "{count} Foto",
+    "other": "{count} Fotos"
+  },
+  "{photos} · {count} selected": "{photos} · {count} ausgewählt",
+  "Rotate counter-clockwise": "Gegen den Uhrzeigersinn drehen",
+  "Rotate clockwise": "Im Uhrzeigersinn drehen",
+  "Remove from catalogue": "Aus dem Katalog entfernen",
+  "Remove": "Entfernen",
+  "Export data": "Daten exportieren",
+  "Export data…": "Daten exportieren…",
+  "Write .safelight.json sidecars (ratings, labels, edits) next to the selected files so the data follows them to another project": ".safelight.json-Sidecar-Dateien (Bewertungen, Farbetiketten, Bearbeitungen) neben die ausgewählten Dateien schreiben, damit die Daten ihnen in ein anderes Projekt folgen",
+  "Wrote {count} sidecar files (“<name>.safelight.json”) next to the selected photo. Move the photos with their sidecars and the next project to scan them will pick up the ratings, labels and edits.": {
+    "one": "{count} Sidecar-Datei („<Name>.safelight.json“) wurde neben das ausgewählte Foto geschrieben. Verschieben Sie die Fotos zusammen mit ihren Sidecar-Dateien, dann übernimmt das nächste Projekt, das sie einliest, die Bewertungen, Farbetiketten und Bearbeitungen.",
+    "other": "{count} Sidecar-Dateien („<Name>.safelight.json“) wurden neben das ausgewählte Foto geschrieben. Verschieben Sie die Fotos zusammen mit ihren Sidecar-Dateien, dann übernimmt das nächste Projekt, das sie einliest, die Bewertungen, Farbetiketten und Bearbeitungen."
+  },
+  "Wrote {count} sidecar files (“<name>.safelight.json”) next to the selected photos. Move the photos with their sidecars and the next project to scan them will pick up the ratings, labels and edits.": {
+    "one": "{count} Sidecar-Datei („<Name>.safelight.json“) wurde neben die ausgewählten Fotos geschrieben. Verschieben Sie die Fotos zusammen mit ihren Sidecar-Dateien, dann übernimmt das nächste Projekt, das sie einliest, die Bewertungen, Farbetiketten und Bearbeitungen.",
+    "other": "{count} Sidecar-Dateien („<Name>.safelight.json“) wurden neben die ausgewählten Fotos geschrieben. Verschieben Sie die Fotos zusammen mit ihren Sidecar-Dateien, dann übernimmt das nächste Projekt, das sie einliest, die Bewertungen, Farbetiketten und Bearbeitungen."
+  },
+  "Wrote {count} sidecar files (“<name>.safelight.json”) next to the selected photos. Couldn't write {failed}. Move the photos with their sidecars and the next project to scan them will pick up the ratings, labels and edits.": {
+    "one": "{count} Sidecar-Datei („<Name>.safelight.json“) wurde neben die ausgewählten Fotos geschrieben. Bei {failed} ist das Schreiben fehlgeschlagen. Verschieben Sie die Fotos zusammen mit ihren Sidecar-Dateien, dann übernimmt das nächste Projekt, das sie einliest, die Bewertungen, Farbetiketten und Bearbeitungen.",
+    "other": "{count} Sidecar-Dateien („<Name>.safelight.json“) wurden neben die ausgewählten Fotos geschrieben. Bei {failed} ist das Schreiben fehlgeschlagen. Verschieben Sie die Fotos zusammen mit ihren Sidecar-Dateien, dann übernimmt das nächste Projekt, das sie einliest, die Bewertungen, Farbetiketten und Bearbeitungen."
+  },
+  "Couldn't write the sidecar file next to the selected photo. Check that the folder isn't read-only or full, then try again.": "Die Sidecar-Datei konnte nicht neben das ausgewählte Foto geschrieben werden. Prüfen Sie, ob der Ordner schreibgeschützt oder voll ist, und versuchen Sie es dann erneut.",
+  "Couldn't write the sidecar files next to the selected photos. Check that the folder isn't read-only or full, then try again.": {
+    "one": "Die Sidecar-Datei konnte nicht neben die ausgewählten Fotos geschrieben werden. Prüfen Sie, ob der Ordner schreibgeschützt oder voll ist, und versuchen Sie es dann erneut.",
+    "other": "Die Sidecar-Dateien konnten nicht neben die ausgewählten Fotos geschrieben werden. Prüfen Sie, ob der Ordner schreibgeschützt oder voll ist, und versuchen Sie es dann erneut."
+  },
+  "Importing {done} / {total}": "Import {done} / {total}",
+  "Importing": "Import läuft",
+  "Stopping… {done}/{total}": "Wird angehalten… {done}/{total}",
+  "Importing {done}/{total}…": "Import {done}/{total}…",
+  "Stopping: the photos already being read finish first": "Wird angehalten: Fotos, die gerade gelesen werden, werden noch fertig eingelesen",
+  "Stop importing new photos (already-imported photos are kept)": "Import neuer Fotos anhalten (bereits importierte Fotos bleiben erhalten)",
+  "Stop": "Anhalten",
+  "Sort photos by": "Fotos sortieren nach",
+  "Imported": "Import",
+  "Captured": "Aufnahme",
+  "Edited": "Bearbeitung",
+  "Name": "Name",
+  "Rating": "Bewertung",
+  "Metadata": "Metadaten",
+  "Ascending": "Aufsteigend",
+  "Descending": "Absteigend",
+  "Sort direction: ascending": "Sortierrichtung: aufsteigend",
+  "Sort direction: descending": "Sortierrichtung: absteigend",
+  "View mode": "Ansichtsmodus",
+  "Grid": "Raster",
+  "List": "Liste",
+  "Thumbnail size": "Miniaturgröße",
+  "No photos imported": "Keine Fotos importiert",
+  "No photos match the current filter": "Keine Fotos entsprechen dem aktuellen Filter",
+  "Clear filters": "Filter zurücksetzen"
+}

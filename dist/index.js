@@ -63,11 +63,18 @@ function d(e) {
 :where(.${s}-size) { width: 96px; }
 `;
 }
-var f = `.${s}, .${s}-group, .${s}-controls, .${s}-sort, .${s}-view, .${s}-size`, p = (e) => e.matches(f) || e.closest(`.${s}-size`) !== null && !e.closest("input"), m = (e, t) => `${e} ${t}${e === 1 ? "" : "s"}`;
-function h(e, n) {
+var f = `.${s}, .${s}-group, .${s}-controls, .${s}-sort, .${s}-view, .${s}-size`, p = (e) => e.matches(f) || e.closest(`.${s}-size`) !== null && !e.closest("input");
+function m(e, n) {
 	t.stores.useKeybindings((e) => e.overrides[n]);
 	let r = t.keybindings.getBinding(n);
 	return r ? `${e} (${r})` : e;
+}
+function h(e, n, r) {
+	let { t: i } = t.i18n, a = e === 1;
+	return r === 0 ? i(a ? "Wrote {count} sidecar files (“<name>.safelight.json”) next to the selected photo. Move the photos with their sidecars and the next project to scan them will pick up the ratings, labels and edits." : "Wrote {count} sidecar files (“<name>.safelight.json”) next to the selected photos. Move the photos with their sidecars and the next project to scan them will pick up the ratings, labels and edits.", { count: n }) : n === 0 ? a ? i("Couldn't write the sidecar file next to the selected photo. Check that the folder isn't read-only or full, then try again.") : i("Couldn't write the sidecar files next to the selected photos. Check that the folder isn't read-only or full, then try again.", { count: r }) : i("Wrote {count} sidecar files (“<name>.safelight.json”) next to the selected photos. Couldn't write {failed}. Move the photos with their sidecars and the next project to scan them will pick up the ratings, labels and edits.", {
+		count: n,
+		failed: r
+	});
 }
 async function g(e) {
 	let n = e.filter((e) => e.directoryHandle && !e.copyOf).length;
@@ -87,14 +94,14 @@ async function g(e) {
 function _() {
 	let { useUIStore: n, useCatalogStore: r, useProjectStore: d } = t.stores, { Slider: f } = t.components, { Button: _, Select: v, SegmentedControl: y, ProgressBar: b } = t.ui, x = n((e) => e.viewMode), S = n((e) => e.setViewMode), C = n((e) => e.gridSize), w = n((e) => e.setGridSize), T = n((e) => e.sortField), E = n((e) => e.sortDirection), D = n((e) => e.setSort), O = r((e) => e.rotatePhotos), k = r((e) => e.selectedIds), A = d((e) => e.stopImport), j = d((e) => e.importDone), M = d((e) => e.importTotal), N = M > 0 && j < M, [P, F] = e.useState(!1);
 	P && !N && F(!1);
-	let I = i(p), L = t.registry.use((e) => e.librarySorts), R = e.useMemo(() => Object.values(L), [L]), z = t.catalog.useVisiblePhotos(), B = t.catalog.useTargetPhotos(), V = e.useMemo(() => B.map((e) => e.id), [B]), H = h("Rotate counter-clockwise", c), U = h("Rotate clockwise", l), W = h("Remove from catalogue", u), G = () => {
-		V.length > 0 && t.catalog.removeFromCatalog(V);
-	}, K = async () => {
-		if (B.length === 0) return;
-		let e = `photo${B.length === 1 ? "" : "s"}`, { written: n, failed: r } = await g(B), i = `Wrote ${n} sidecar file${n === 1 ? "" : "s"} (“<name>.safelight.json”) next to the selected ${e}.`, a = "Move the photos with their sidecars and the next project to scan them will pick up the ratings, labels and edits.";
+	let I = i(p), L = t.i18n.useT(), R = t.registry.use((e) => e.librarySorts), z = e.useMemo(() => Object.values(R), [R]), B = t.catalog.useVisiblePhotos(), V = t.catalog.useTargetPhotos(), H = e.useMemo(() => V.map((e) => e.id), [V]), U = m(L("Rotate counter-clockwise"), c), W = m(L("Rotate clockwise"), l), G = m(L("Remove from catalogue"), u), K = () => {
+		H.length > 0 && t.catalog.removeFromCatalog(H);
+	}, q = async () => {
+		if (V.length === 0) return;
+		let { written: e, failed: n } = await g(V);
 		await t.ui.alertDialog({
-			title: "Export data",
-			message: r === 0 ? `${i} ${a}` : n === 0 ? `Couldn't write the sidecar file${r === 1 ? "" : "s"} next to the selected ${e}. Check that the folder isn't read-only or full, then try again.` : `${i} Couldn't write ${r}. ${a}`
+			title: t.i18n.t("Export data"),
+			message: h(V.length, e, n)
 		});
 	};
 	return /* @__PURE__ */ e.createElement("div", {
@@ -102,52 +109,64 @@ function _() {
 		onMouseDown: I
 	}, N && /* @__PURE__ */ e.createElement("div", {
 		className: `${s}-progress`,
-		title: `Importing ${j} / ${M}`
+		title: L("Importing {done} / {total}", {
+			done: j,
+			total: M
+		})
 	}, /* @__PURE__ */ e.createElement(b, {
 		value: j / M,
-		label: "Importing"
+		label: L("Importing")
 	})), /* @__PURE__ */ e.createElement("div", { className: `${s}-group` }, /* @__PURE__ */ e.createElement("div", { className: `${s}-slot` }, /* @__PURE__ */ e.createElement(t.components.Slot, { name: "library-toolbar" })), /* @__PURE__ */ e.createElement("span", {
 		className: `${s}-status`,
 		role: "status",
 		"aria-live": "polite"
-	}, N ? P ? `Stopping… ${j}/${M}` : `Importing ${j}/${M}…` : `${m(z.length, "photo")}${k.size > 0 ? ` · ${k.size} selected` : ""}`), N && /* @__PURE__ */ e.createElement(_, {
+	}, N ? L(P ? "Stopping… {done}/{total}" : "Importing {done}/{total}…", {
+		done: j,
+		total: M
+	}) : k.size > 0 ? L("{photos} · {count} selected", {
+		photos: L("{count} photos", { count: B.length }),
+		count: k.size
+	}) : L("{count} photos", { count: B.length })), N && /* @__PURE__ */ e.createElement(_, {
 		variant: "secondary",
 		size: "sm",
 		disabled: P,
 		onClick: () => {
 			F(!0), A();
 		},
-		title: P ? "Stopping: the photos already being read finish first" : "Stop importing new photos (already-imported photos are kept)"
-	}, "Stop"), V.length > 0 && /* @__PURE__ */ e.createElement(e.Fragment, null, /* @__PURE__ */ e.createElement(_, {
+		title: L(P ? "Stopping: the photos already being read finish first" : "Stop importing new photos (already-imported photos are kept)")
+	}, L("Stop")), H.length > 0 && /* @__PURE__ */ e.createElement(e.Fragment, null, /* @__PURE__ */ e.createElement(_, {
 		variant: "secondary",
 		size: "sm",
-		onClick: () => void O(V, -90),
-		title: H,
-		"aria-label": "Rotate counter-clockwise"
+		onClick: () => void O(H, -90),
+		title: U,
+		"aria-label": L("Rotate counter-clockwise")
 	}, /* @__PURE__ */ e.createElement("span", { "aria-hidden": "true" }, "⟲")), /* @__PURE__ */ e.createElement(_, {
 		variant: "secondary",
 		size: "sm",
-		onClick: () => void O(V, 90),
-		title: U,
-		"aria-label": "Rotate clockwise"
+		onClick: () => void O(H, 90),
+		title: W,
+		"aria-label": L("Rotate clockwise")
 	}, /* @__PURE__ */ e.createElement("span", { "aria-hidden": "true" }, "⟳")), /* @__PURE__ */ e.createElement(_, {
 		variant: "secondary",
 		size: "sm",
-		onClick: () => void K(),
-		title: "Write .safelight.json sidecars (ratings, labels, edits) next to the selected files so the data follows them to another project"
-	}, "Export data…"), /* @__PURE__ */ e.createElement(_, {
+		onClick: () => void q(),
+		title: L("Write .safelight.json sidecars (ratings, labels, edits) next to the selected files so the data follows them to another project")
+	}, L("Export data…")), /* @__PURE__ */ e.createElement(_, {
 		variant: "secondary",
 		size: "sm",
-		onClick: G,
-		title: W
-	}, "Remove"))), /* @__PURE__ */ e.createElement("div", { className: `${s}-group` }, /* @__PURE__ */ e.createElement("div", { className: `${s}-controls` }, /* @__PURE__ */ e.createElement("div", { className: `${s}-sort` }, /* @__PURE__ */ e.createElement(v, {
+		onClick: K,
+		title: G
+	}, L("Remove")))), /* @__PURE__ */ e.createElement("div", { className: `${s}-group` }, /* @__PURE__ */ e.createElement("div", { className: `${s}-controls` }, /* @__PURE__ */ e.createElement("div", { className: `${s}-sort` }, /* @__PURE__ */ e.createElement(v, {
 		value: T,
 		onChange: (e) => D(e, E),
-		ariaLabel: "Sort photos by",
+		ariaLabel: L("Sort photos by"),
 		style: { width: "auto" },
-		groups: [{ items: a }, ...R.length > 0 ? [{
-			title: "Metadata",
-			items: R.map((e) => ({
+		groups: [{ items: a.map((e) => ({
+			value: e.value,
+			label: L(e.label)
+		})) }, ...z.length > 0 ? [{
+			title: L("Metadata"),
+			items: z.map((e) => ({
 				value: e.id,
 				label: e.label
 			}))
@@ -156,20 +175,23 @@ function _() {
 		variant: "secondary",
 		size: "sm",
 		onClick: () => D(T, E === "asc" ? "desc" : "asc"),
-		title: E === "asc" ? "Ascending" : "Descending",
-		"aria-label": `Sort direction: ${E === "asc" ? "ascending" : "descending"}`
+		title: L(E === "asc" ? "Ascending" : "Descending"),
+		"aria-label": L(E === "asc" ? "Sort direction: ascending" : "Sort direction: descending")
 	}, /* @__PURE__ */ e.createElement("span", { "aria-hidden": "true" }, E === "asc" ? "↑" : "↓"))), /* @__PURE__ */ e.createElement("div", {
 		className: `${s}-view`,
 		role: "group",
-		"aria-label": "View mode"
+		"aria-label": L("View mode")
 	}, /* @__PURE__ */ e.createElement(y, {
 		size: "sm",
 		value: x,
 		onChange: (e) => S(e === "list" ? "list" : "grid"),
-		options: o
+		options: o.map((e) => ({
+			value: e.value,
+			label: L(e.label)
+		}))
 	}))), x === "grid" && /* @__PURE__ */ e.createElement("div", { className: `${s}-size` }, /* @__PURE__ */ e.createElement(f, {
 		label: "",
-		ariaLabel: "Thumbnail size",
+		ariaLabel: L("Thumbnail size"),
 		hideValue: !0,
 		value: C,
 		min: t.catalog.gridSize.min,
@@ -192,81 +214,81 @@ function b(e) {
 }
 var x = (e) => e.id, S = (e) => !e.closest("[data-photo-id]"), C = (e, t) => e === t;
 function w() {
-	let { useCatalogStore: n, useUIStore: r } = t.stores, { Thumbnail: a, PhotoListRow: o, VirtualGrid: s } = t.components, { Button: c } = t.ui, l = n((e) => e.photos), u = n((e) => e.selectedIds), d = n((e) => e.activePhotoId), f = n((e) => e.select), p = n((e) => e.toggleSelect), m = n((e) => e.selectRange), h = n((e) => e.setRating), g = n((e) => e.setActivePhoto), _ = n((e) => e.deselectAll), b = r((e) => e.setActiveModule), w = r((e) => e.setGridColumns), T = r((e) => e.gridSize), E = r((e) => e.viewMode), D = r((e) => e.clearFilters), O = t.catalog.useVisiblePhotos(), k = i(S), A = i(C), { onContextMenu: j, overlays: M } = t.catalog.usePhotoActions(), N = e.useMemo(() => d ? O.findIndex((e) => e.id === d) : -1, [d, O]), P = e.useRef(O);
-	P.current = O;
-	let F = e.useCallback((e, t) => {
-		t.shiftKey ? m(e, P.current.map((e) => e.id)) : t.ctrlKey || t.metaKey ? p(e) : f(e);
+	let { useCatalogStore: n, useUIStore: r } = t.stores, { Thumbnail: a, PhotoListRow: o, VirtualGrid: s } = t.components, { Button: c } = t.ui, l = t.i18n.useT(), u = n((e) => e.photos), d = n((e) => e.selectedIds), f = n((e) => e.activePhotoId), p = n((e) => e.select), m = n((e) => e.toggleSelect), h = n((e) => e.selectRange), g = n((e) => e.setRating), _ = n((e) => e.setActivePhoto), b = n((e) => e.deselectAll), w = r((e) => e.setActiveModule), T = r((e) => e.setGridColumns), E = r((e) => e.gridSize), D = r((e) => e.viewMode), O = r((e) => e.clearFilters), k = t.catalog.useVisiblePhotos(), A = i(S), j = i(C), { onContextMenu: M, overlays: N } = t.catalog.usePhotoActions(), P = e.useMemo(() => f ? k.findIndex((e) => e.id === f) : -1, [f, k]), F = e.useRef(k);
+	F.current = k;
+	let I = e.useCallback((e, t) => {
+		t.shiftKey ? h(e, F.current.map((e) => e.id)) : t.ctrlKey || t.metaKey ? m(e) : p(e);
 	}, [
-		f,
 		p,
-		m
-	]), I = e.useCallback((e) => {
-		g(e), b("develop");
-	}, [g, b]), L = e.useCallback((e) => {
-		e.target.closest("[data-photo-id]") || _();
-	}, [_]), R = e.useCallback((e, t) => {
+		m,
+		h
+	]), L = e.useCallback((e) => {
+		_(e), w("develop");
+	}, [_, w]), R = e.useCallback((e) => {
+		e.target.closest("[data-photo-id]") || b();
+	}, [b]), z = e.useCallback((e, t) => {
 		let r = n.getState().selectedIds, i = r.has(e) ? [...r] : [e];
 		t.dataTransfer.setData(y, JSON.stringify(i)), t.dataTransfer.effectAllowed = "move";
-	}, [n]), z = e.useCallback((e, t) => void h(e, t), [h]);
-	return l.length === 0 ? /* @__PURE__ */ e.createElement("div", {
+	}, [n]), B = e.useCallback((e, t) => void g(e, t), [g]);
+	return u.length === 0 ? /* @__PURE__ */ e.createElement("div", {
 		className: `${v}-empty`,
-		onMouseDown: A
-	}, /* @__PURE__ */ e.createElement("p", { className: `${v}-empty-title` }, "No photos imported")) : O.length === 0 ? /* @__PURE__ */ e.createElement("div", {
+		onMouseDown: j
+	}, /* @__PURE__ */ e.createElement("p", { className: `${v}-empty-title` }, l("No photos imported"))) : k.length === 0 ? /* @__PURE__ */ e.createElement("div", {
 		className: `${v}-empty`,
-		onMouseDown: A
-	}, /* @__PURE__ */ e.createElement("p", { className: `${v}-empty-title` }, "No photos match the current filter"), /* @__PURE__ */ e.createElement(c, {
+		onMouseDown: j
+	}, /* @__PURE__ */ e.createElement("p", { className: `${v}-empty-title` }, l("No photos match the current filter")), /* @__PURE__ */ e.createElement(c, {
 		variant: "secondary",
 		size: "md",
-		onClick: D
-	}, "Clear filters")) : E === "list" ? /* @__PURE__ */ e.createElement(e.Fragment, null, /* @__PURE__ */ e.createElement("div", {
+		onClick: O
+	}, l("Clear filters"))) : D === "list" ? /* @__PURE__ */ e.createElement(e.Fragment, null, /* @__PURE__ */ e.createElement("div", {
 		className: `${v}-press`,
-		onMouseDown: k
+		onMouseDown: A
 	}, /* @__PURE__ */ e.createElement(s, {
-		items: O,
+		items: k,
 		cellHeight: 53,
 		columns: 1,
 		overscan: 6,
 		getKey: x,
-		scrollToIndex: N >= 0 ? N : void 0,
-		onColumnsChange: w,
-		onClick: L,
+		scrollToIndex: P >= 0 ? P : void 0,
+		onColumnsChange: T,
+		onClick: R,
 		className: v,
 		renderCell: (t) => /* @__PURE__ */ e.createElement(o, {
 			photo: t,
-			selected: u.has(t.id),
-			active: d === t.id,
-			onClick: F,
-			onDoubleClick: I,
-			onContextMenu: j,
-			onDragStart: R
+			selected: d.has(t.id),
+			active: f === t.id,
+			onClick: I,
+			onDoubleClick: L,
+			onContextMenu: M,
+			onDragStart: z
 		})
-	})), M) : /* @__PURE__ */ e.createElement(e.Fragment, null, /* @__PURE__ */ e.createElement("div", {
+	})), N) : /* @__PURE__ */ e.createElement(e.Fragment, null, /* @__PURE__ */ e.createElement("div", {
 		className: `${v}-press`,
-		onMouseDown: k
+		onMouseDown: A
 	}, /* @__PURE__ */ e.createElement(s, {
-		items: O,
-		cellWidth: T,
-		cellHeight: T,
+		items: k,
+		cellWidth: E,
+		cellHeight: E,
 		gap: 8,
 		padding: 12,
 		overscan: 3,
 		getKey: x,
-		scrollToIndex: N >= 0 ? N : void 0,
-		onColumnsChange: w,
-		onClick: L,
+		scrollToIndex: P >= 0 ? P : void 0,
+		onColumnsChange: T,
+		onClick: R,
 		className: v,
 		renderCell: (t) => /* @__PURE__ */ e.createElement(a, {
 			photo: t,
-			selected: u.has(t.id),
-			active: d === t.id,
-			size: T,
-			onClick: F,
-			onDoubleClick: I,
-			onContextMenu: j,
-			onRatingChange: z,
-			onDragStart: R
+			selected: d.has(t.id),
+			active: f === t.id,
+			size: E,
+			onClick: I,
+			onDoubleClick: L,
+			onContextMenu: M,
+			onRatingChange: B,
+			onDragStart: z
 		})
-	})), M);
+	})), N);
 }
 //#endregion
 //#region src/LibraryView.tsx
@@ -274,8 +296,8 @@ function T() {
 	return t.catalog.useCullingShortcuts(), /* @__PURE__ */ e.createElement(e.Fragment, null, /* @__PURE__ */ e.createElement(_, null), /* @__PURE__ */ e.createElement(t.components.Slot, { name: "library-subbar" }), /* @__PURE__ */ e.createElement(w, null));
 }
 function E() {
-	let n = t.stores.useCatalogStore((e) => e.photos.length);
-	return /* @__PURE__ */ e.createElement("span", null, n, " photo", n !== 1 && "s", " in catalogue");
+	let n = t.stores.useCatalogStore((e) => e.photos.length), r = t.i18n.useT();
+	return /* @__PURE__ */ e.createElement("span", null, r("{count} photos in catalogue", { count: n }));
 }
 //#endregion
 //#region src/index.tsx

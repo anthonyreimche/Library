@@ -23,6 +23,10 @@ Until Safelight 3.2.0 this module was built in. It keeps the module id
 (`library`), so layouts, pop-out windows and shortcuts saved before then
 still find it.
 
+## Languages
+
+From 1.2.0, on Safelight 3.2.11 or newer, the grid, its toolbar and the status bar follow Safelight's language: English, French, German, Simplified Chinese and Traditional Chinese. The translations are in `locales/`, keyed by the English text; `en.json` holds only the English plural forms.
+
 ## Development
 
 ```bash

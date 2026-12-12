@@ -1,0 +1,64 @@
+{
+  "Library": "Bibliothèque",
+  "{count} photos in catalogue": {
+    "one": "{count} photo dans le catalogue",
+    "other": "{count} photos dans le catalogue"
+  },
+  "{count} photos": {
+    "one": "{count} photo",
+    "other": "{count} photos"
+  },
+  "{photos} · {count} selected": {
+    "one": "{photos} · {count} sélectionnée",
+    "other": "{photos} · {count} sélectionnées"
+  },
+  "Rotate counter-clockwise": "Faire pivoter dans le sens antihoraire",
+  "Rotate clockwise": "Faire pivoter dans le sens horaire",
+  "Remove from catalogue": "Retirer du catalogue",
+  "Remove": "Retirer",
+  "Export data": "Exporter les données",
+  "Export data…": "Exporter les données…",
+  "Write .safelight.json sidecars (ratings, labels, edits) next to the selected files so the data follows them to another project": "Écrire des fichiers annexes .safelight.json (notes, étiquettes, retouches) à côté des fichiers sélectionnés, pour que les données les suivent dans un autre projet",
+  "Wrote {count} sidecar files (“<name>.safelight.json”) next to the selected photo. Move the photos with their sidecars and the next project to scan them will pick up the ratings, labels and edits.": {
+    "one": "{count} fichier annexe (« <nom>.safelight.json ») a été écrit à côté de la photo sélectionnée. Déplacez les photos avec leurs fichiers annexes : le prochain projet qui les analysera reprendra les notes, les étiquettes et les retouches.",
+    "other": "{count} fichiers annexes (« <nom>.safelight.json ») ont été écrits à côté de la photo sélectionnée. Déplacez les photos avec leurs fichiers annexes : le prochain projet qui les analysera reprendra les notes, les étiquettes et les retouches."
+  },
+  "Wrote {count} sidecar files (“<name>.safelight.json”) next to the selected photos. Move the photos with their sidecars and the next project to scan them will pick up the ratings, labels and edits.": {
+    "one": "{count} fichier annexe (« <nom>.safelight.json ») a été écrit à côté des photos sélectionnées. Déplacez les photos avec leurs fichiers annexes : le prochain projet qui les analysera reprendra les notes, les étiquettes et les retouches.",
+    "other": "{count} fichiers annexes (« <nom>.safelight.json ») ont été écrits à côté des photos sélectionnées. Déplacez les photos avec leurs fichiers annexes : le prochain projet qui les analysera reprendra les notes, les étiquettes et les retouches."
+  },
+  "Wrote {count} sidecar files (“<name>.safelight.json”) next to the selected photos. Couldn't write {failed}. Move the photos with their sidecars and the next project to scan them will pick up the ratings, labels and edits.": {
+    "one": "{count} fichier annexe (« <nom>.safelight.json ») a été écrit à côté des photos sélectionnées. Impossible d'en écrire {failed}. Déplacez les photos avec leurs fichiers annexes : le prochain projet qui les analysera reprendra les notes, les étiquettes et les retouches.",
+    "other": "{count} fichiers annexes (« <nom>.safelight.json ») ont été écrits à côté des photos sélectionnées. Impossible d'en écrire {failed}. Déplacez les photos avec leurs fichiers annexes : le prochain projet qui les analysera reprendra les notes, les étiquettes et les retouches."
+  },
+  "Couldn't write the sidecar file next to the selected photo. Check that the folder isn't read-only or full, then try again.": "Impossible d'écrire le fichier annexe à côté de la photo sélectionnée. Vérifiez que le dossier n'est ni en lecture seule ni plein, puis réessayez.",
+  "Couldn't write the sidecar files next to the selected photos. Check that the folder isn't read-only or full, then try again.": {
+    "one": "Impossible d'écrire le fichier annexe à côté des photos sélectionnées. Vérifiez que le dossier n'est ni en lecture seule ni plein, puis réessayez.",
+    "other": "Impossible d'écrire les fichiers annexes à côté des photos sélectionnées. Vérifiez que le dossier n'est ni en lecture seule ni plein, puis réessayez."
+  },
+  "Importing {done} / {total}": "Importation {done} / {total}",
+  "Importing": "Importation",
+  "Stopping… {done}/{total}": "Arrêt… {done}/{total}",
+  "Importing {done}/{total}…": "Importation {done}/{total}…",
+  "Stopping: the photos already being read finish first": "Arrêt en cours : les photos déjà en lecture se terminent d'abord",
+  "Stop importing new photos (already-imported photos are kept)": "Arrêter l'importation de nouvelles photos (les photos déjà importées sont conservées)",
+  "Stop": "Arrêter",
+  "Sort photos by": "Trier les photos par",
+  "Imported": "Importation",
+  "Captured": "Prise de vue",
+  "Edited": "Retouche",
+  "Name": "Nom",
+  "Rating": "Note",
+  "Metadata": "Métadonnées",
+  "Ascending": "Croissant",
+  "Descending": "Décroissant",
+  "Sort direction: ascending": "Ordre de tri : croissant",
+  "Sort direction: descending": "Ordre de tri : décroissant",
+  "View mode": "Mode d'affichage",
+  "Grid": "Grille",
+  "List": "Liste",
+  "Thumbnail size": "Taille des vignettes",
+  "No photos imported": "Aucune photo importée",
+  "No photos match the current filter": "Aucune photo ne correspond au filtre actuel",
+  "Clear filters": "Effacer les filtres"
+}

@@ -1,0 +1,55 @@
+{
+  "Library": "圖庫",
+  "{count} photos in catalogue": {
+    "other": "目錄中有 {count} 張相片"
+  },
+  "{count} photos": {
+    "other": "{count} 張相片"
+  },
+  "{photos} · {count} selected": "{photos} · 已選取 {count} 張",
+  "Rotate counter-clockwise": "逆時針旋轉",
+  "Rotate clockwise": "順時針旋轉",
+  "Remove from catalogue": "從目錄中移除",
+  "Remove": "移除",
+  "Export data": "匯出資料",
+  "Export data…": "匯出資料…",
+  "Write .safelight.json sidecars (ratings, labels, edits) next to the selected files so the data follows them to another project": "在所選檔案旁寫入 .safelight.json 附屬檔案（星等、色標、編輯），讓資料隨檔案帶到其他專案",
+  "Wrote {count} sidecar files (“<name>.safelight.json”) next to the selected photo. Move the photos with their sidecars and the next project to scan them will pick up the ratings, labels and edits.": {
+    "other": "已在所選相片旁寫入 {count} 個附屬檔案（「<名稱>.safelight.json」）。將相片連同附屬檔案一起移動，下一個掃描它們的專案就會讀取其中的星等、色標和編輯。"
+  },
+  "Wrote {count} sidecar files (“<name>.safelight.json”) next to the selected photos. Move the photos with their sidecars and the next project to scan them will pick up the ratings, labels and edits.": {
+    "other": "已在所選相片旁寫入 {count} 個附屬檔案（「<名稱>.safelight.json」）。將相片連同附屬檔案一起移動，下一個掃描它們的專案就會讀取其中的星等、色標和編輯。"
+  },
+  "Wrote {count} sidecar files (“<name>.safelight.json”) next to the selected photos. Couldn't write {failed}. Move the photos with their sidecars and the next project to scan them will pick up the ratings, labels and edits.": {
+    "other": "已在所選相片旁寫入 {count} 個附屬檔案（「<名稱>.safelight.json」），有 {failed} 個未能寫入。將相片連同附屬檔案一起移動，下一個掃描它們的專案就會讀取其中的星等、色標和編輯。"
+  },
+  "Couldn't write the sidecar file next to the selected photo. Check that the folder isn't read-only or full, then try again.": "無法在所選相片旁寫入附屬檔案。請檢查資料夾是否為唯讀或已滿，然後再試一次。",
+  "Couldn't write the sidecar files next to the selected photos. Check that the folder isn't read-only or full, then try again.": {
+    "other": "無法在所選相片旁寫入附屬檔案。請檢查資料夾是否為唯讀或已滿，然後再試一次。"
+  },
+  "Importing {done} / {total}": "正在匯入 {done} / {total}",
+  "Importing": "正在匯入",
+  "Stopping… {done}/{total}": "正在停止… {done}/{total}",
+  "Importing {done}/{total}…": "正在匯入 {done}/{total}…",
+  "Stopping: the photos already being read finish first": "正在停止：正在讀取的相片會先完成",
+  "Stop importing new photos (already-imported photos are kept)": "停止匯入新相片（已匯入的相片會保留）",
+  "Stop": "停止",
+  "Sort photos by": "相片排序依據",
+  "Imported": "匯入時間",
+  "Captured": "拍攝時間",
+  "Edited": "編輯時間",
+  "Name": "名稱",
+  "Rating": "星等",
+  "Metadata": "中繼資料",
+  "Ascending": "遞增",
+  "Descending": "遞減",
+  "Sort direction: ascending": "排序方向：遞增",
+  "Sort direction: descending": "排序方向：遞減",
+  "View mode": "檢視模式",
+  "Grid": "格線",
+  "List": "清單",
+  "Thumbnail size": "縮圖大小",
+  "No photos imported": "尚未匯入相片",
+  "No photos match the current filter": "沒有符合目前篩選條件的相片",
+  "Clear filters": "清除篩選"
+}

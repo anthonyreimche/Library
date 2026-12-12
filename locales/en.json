@@ -1,0 +1,26 @@
+{
+  "{count} photos in catalogue": {
+    "one": "{count} photo in catalogue",
+    "other": "{count} photos in catalogue"
+  },
+  "{count} photos": {
+    "one": "{count} photo",
+    "other": "{count} photos"
+  },
+  "Wrote {count} sidecar files (“<name>.safelight.json”) next to the selected photo. Move the photos with their sidecars and the next project to scan them will pick up the ratings, labels and edits.": {
+    "one": "Wrote {count} sidecar file (“<name>.safelight.json”) next to the selected photo. Move the photos with their sidecars and the next project to scan them will pick up the ratings, labels and edits.",
+    "other": "Wrote {count} sidecar files (“<name>.safelight.json”) next to the selected photo. Move the photos with their sidecars and the next project to scan them will pick up the ratings, labels and edits."
+  },
+  "Wrote {count} sidecar files (“<name>.safelight.json”) next to the selected photos. Move the photos with their sidecars and the next project to scan them will pick up the ratings, labels and edits.": {
+    "one": "Wrote {count} sidecar file (“<name>.safelight.json”) next to the selected photos. Move the photos with their sidecars and the next project to scan them will pick up the ratings, labels and edits.",
+    "other": "Wrote {count} sidecar files (“<name>.safelight.json”) next to the selected photos. Move the photos with their sidecars and the next project to scan them will pick up the ratings, labels and edits."
+  },
+  "Wrote {count} sidecar files (“<name>.safelight.json”) next to the selected photos. Couldn't write {failed}. Move the photos with their sidecars and the next project to scan them will pick up the ratings, labels and edits.": {
+    "one": "Wrote {count} sidecar file (“<name>.safelight.json”) next to the selected photos. Couldn't write {failed}. Move the photos with their sidecars and the next project to scan them will pick up the ratings, labels and edits.",
+    "other": "Wrote {count} sidecar files (“<name>.safelight.json”) next to the selected photos. Couldn't write {failed}. Move the photos with their sidecars and the next project to scan them will pick up the ratings, labels and edits."
+  },
+  "Couldn't write the sidecar files next to the selected photos. Check that the folder isn't read-only or full, then try again.": {
+    "one": "Couldn't write the sidecar file next to the selected photos. Check that the folder isn't read-only or full, then try again.",
+    "other": "Couldn't write the sidecar files next to the selected photos. Check that the folder isn't read-only or full, then try again."
+  }
+}
