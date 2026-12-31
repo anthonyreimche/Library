@@ -148,6 +148,8 @@ export function LibraryGrid() {
             onColumnsChange={setGridColumns}
             onClick={handleBackgroundClick}
             className={C}
+            role="listbox"
+            aria-label={t("Photos")}
             renderCell={(photo) => (
               <PhotoListRow
                 photo={photo}
@@ -181,6 +183,8 @@ export function LibraryGrid() {
           onColumnsChange={setGridColumns}
           onClick={handleBackgroundClick}
           className={C}
+          role="listbox"
+          aria-label={t("Photos")}
           renderCell={(photo) => (
             <Thumbnail
               photo={photo}

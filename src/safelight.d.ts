@@ -128,6 +128,9 @@ export interface VirtualGridProps<T> {
   onColumnsChange?: (columns: number) => void;
   onClick?: (e: ReactMouseEvent) => void;
   className?: string;
+  /** Makes the grid a multi-select listbox, with each photo in it an option. */
+  role?: "listbox";
+  "aria-label"?: string;
 }
 
 export interface SliderProps {

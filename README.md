@@ -12,9 +12,12 @@ The **Library** module: where you browse, sort and cull a project's photos.
 - **Culling:** ratings, flags, colour labels, rotate, remove and the other
   Library shortcuts (Preferences ▸ Shortcuts), and the photo right-click
   menu.
+- **Screen readers:** each photo is read with its file name, its marks and
+  whether it is selected. Focus follows the active photo. Needs Safelight
+  3.3.1.
 - **Toolbar:** import progress with Stop, rotate, Export data (sidecars that
   carry ratings, labels and edits to another project) and Remove, which asks
-  as the Delete key does. Needs Safelight 3.2.10.
+  as the Delete key does.
 
 Folders, Library Filters, Keywords, Info and Export are their own
 extensions, docked around the grid.

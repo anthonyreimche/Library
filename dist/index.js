@@ -253,6 +253,8 @@ function w() {
 		onColumnsChange: T,
 		onClick: R,
 		className: v,
+		role: "listbox",
+		"aria-label": l("Photos"),
 		renderCell: (t) => /* @__PURE__ */ e.createElement(o, {
 			photo: t,
 			selected: d.has(t.id),
@@ -277,6 +279,8 @@ function w() {
 		onColumnsChange: T,
 		onClick: R,
 		className: v,
+		role: "listbox",
+		"aria-label": l("Photos"),
 		renderCell: (t) => /* @__PURE__ */ e.createElement(a, {
 			photo: t,
 			selected: d.has(t.id),

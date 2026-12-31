@@ -1,7 +1,7 @@
 {
   "id": "safelight.library",
   "name": "Library",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Browse, sort and cull the project's photos in a grid or list.",
   "author": "Anthony Reimche",
   "main": "dist/index.js",
@@ -17,7 +17,7 @@
     "sort"
   ],
   "repository": "anthonyreimche/Library",
-  "minAppVersion": "3.2.11",
+  "minAppVersion": "3.3.1",
   "languages": {
     "available": ["en", "fr", "de", "zh-Hans", "zh-Hant"]
   }

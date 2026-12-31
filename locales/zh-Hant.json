@@ -1,5 +1,6 @@
 {
   "Library": "圖庫",
+  "Photos": "相片",
   "{count} photos in catalogue": {
     "other": "目錄中有 {count} 張相片"
   },

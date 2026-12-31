@@ -1,5 +1,6 @@
 {
   "Library": "Bibliothek",
+  "Photos": "Fotos",
   "{count} photos in catalogue": {
     "one": "{count} Foto im Katalog",
     "other": "{count} Fotos im Katalog"

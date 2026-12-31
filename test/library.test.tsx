@@ -4,7 +4,7 @@
 
 import { afterEach, describe, expect, it } from "vitest";
 import * as React from "react";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { activate, MODULE_ID, STYLESHEET_ID } from "../src/index";
 import { LibraryStatusBar, LibraryView } from "../src/LibraryView";
 import { LibraryToolbar } from "../src/LibraryToolbar";
@@ -26,6 +26,7 @@ function rig(options: Parameters<typeof fakeApi>[0] = {}): Rig {
 }
 
 const cell = (id: string) => document.querySelector<HTMLElement>(`[data-photo-id="${id}"]`)!;
+const grid = () => screen.getByRole("listbox", { name: "Photos" });
 const selected = (r: Rig) => [...r.catalog.getState().selectedIds].sort();
 const flush = () => act(async () => {});
 
@@ -83,9 +84,8 @@ describe("LibraryView", () => {
     render(<LibraryView />);
     const toolbar = screen.getByRole("group", { name: "View mode" });
     const subbar = document.querySelector('[data-slot="library-subbar"]')!;
-    const grid = screen.getByRole("grid");
     expect(toolbar.compareDocumentPosition(subbar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(subbar.compareDocumentPosition(grid) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(subbar.compareDocumentPosition(grid()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("counts the catalogue in the status bar", () => {
@@ -541,6 +541,19 @@ describe("LibraryGrid", () => {
     expect(screen.getByTestId("photo-actions")).toBeTruthy();
   });
 
+  it.each(["grid", "list"] as const)("in the %s, holds its photos as the options of a multi-select listbox", (viewMode) => {
+    const r = rig();
+    act(() => r.ui.setState({ viewMode }));
+    render(<LibraryGrid />);
+    expect(grid().getAttribute("aria-multiselectable")).toBe("true");
+    expect(within(grid()).getAllByRole("option").map((o) => o.dataset.photoId)).toEqual(["a", "b", "c", "d"]);
+  });
+
+  it("needs a core whose photo listbox leaves the arrow keys to the app (3.3.1)", () => {
+    const [major, minor, patch] = versionParts(manifest().minAppVersion);
+    expect(major * 10000 + minor * 100 + patch).toBeGreaterThanOrEqual(30301);
+  });
+
   it("marks the selected and the active photo", () => {
     rig({ selectedIds: ["b"], activePhotoId: "c" });
     render(<LibraryGrid />);
@@ -569,20 +582,20 @@ describe("LibraryGrid", () => {
     render(<LibraryGrid />);
     fireEvent.click(cell("b"));
     expect(r.calls).not.toContainEqual(["deselectAll"]);
-    fireEvent.click(screen.getByRole("grid"));
+    fireEvent.click(grid());
     expect(r.calls.at(-1)).toEqual(["deselectAll"]);
   });
 
   it("keeps a drag from the grid's empty space from selecting text across the window, until the button is up", () => {
     const r = rig();
     render(<LibraryGrid />);
-    fireEvent.mouseDown(screen.getByRole("grid"), { button: 0 });
+    fireEvent.mouseDown(grid(), { button: 0 });
     expect(selectionStarts()).toBe(false);
     fireEvent.mouseUp(document, { button: 0 });
     expect(selectionStarts()).toBe(true);
 
     act(() => r.ui.setState({ viewMode: "list" }));
-    fireEvent.mouseDown(screen.getByRole("grid"), { button: 0 });
+    fireEvent.mouseDown(grid(), { button: 0 });
     expect(selectionStarts()).toBe(false);
     fireEvent.mouseUp(document, { button: 0 });
     expect(selectionStarts()).toBe(true);
@@ -593,7 +606,7 @@ describe("LibraryGrid", () => {
     const { unmount } = render(<LibraryGrid />);
     fireEvent.mouseDown(cell("b"), { button: 0 });
     expect(selectionStarts()).toBe(true);
-    fireEvent.mouseDown(screen.getByRole("grid"), { button: 0 });
+    fireEvent.mouseDown(grid(), { button: 0 });
     expect(selectionStarts()).toBe(false);
     unmount();
     expect(selectionStarts()).toBe(true);

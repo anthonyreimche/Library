@@ -91,7 +91,7 @@ describe("Library in other languages", () => {
   it("declares the languages it ships, and needs the Safelight that reads them", () => {
     const files = readdirSync(LOCALES).map((f) => f.replace(/\.json$/, "")).sort();
     expect([...manifest.languages.available].sort()).toEqual(files);
-    expect(manifest.minAppVersion).toBe("3.2.11");
+    expect(manifest.minAppVersion).toBe("3.3.1");
   });
 
   it("translates every key it shows, in every language, with the same placeholders", async () => {
@@ -119,6 +119,15 @@ describe("Library in other languages", () => {
     expect(screen.getByRole("button", { name: "Retirer" }).title).toBe("Retirer du catalogue (Delete)");
     expect(screen.getByRole("button", { name: "Grille" })).toBeTruthy();
     expect(r.sortMenus.at(-1)?.[0].items.map((o) => o.label)).toContain("Note");
+  });
+
+  it.each(TRANSLATIONS)("names the photos' listbox in the language in use (%s)", (code) => {
+    const messages = locale(code);
+    const r = fakeApi({ photos: PHOTOS, language: code, messages });
+    activate(r.api);
+    render(<LibraryView />);
+    expect(messages.Photos).toBeTruthy();
+    expect(screen.getByRole("listbox", { name: String(messages.Photos) })).toBeTruthy();
   });
 
   it("counts the catalogue in Chinese, whose count has one form", () => {

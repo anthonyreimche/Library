@@ -169,9 +169,9 @@ function Slot({ name }: { name: string }) {
   return <div data-slot={name} />;
 }
 
-function VirtualGrid<T>({ items, renderCell, getKey, onClick, className }: VirtualGridProps<T>) {
+function VirtualGrid<T>({ items, renderCell, getKey, onClick, className, role, "aria-label": label }: VirtualGridProps<T>) {
   return (
-    <div role="grid" className={className} onClick={onClick}>
+    <div role={role} aria-label={label} aria-multiselectable={role === "listbox" || undefined} className={className} onClick={onClick}>
       {items.map((item, i) => (
         <div key={getKey(item)}>{renderCell(item, i)}</div>
       ))}
@@ -202,6 +202,7 @@ function Cell({
 }) {
   return (
     <div
+      role="option"
       data-photo-id={photo.id}
       data-kind={kind}
       data-size={size}
