@@ -1,9 +1,14 @@
 {
   "id": "safelight.library",
   "name": "Library",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Browse, sort and cull the project's photos in a grid or list.",
   "icon": "https://cdn.jsdelivr.net/gh/anthonyreimche/Library@main/media/icon-2.jpg",
+  "screenshots": [
+    "https://cdn.jsdelivr.net/gh/anthonyreimche/Library@main/media/still.webp",
+    "https://cdn.jsdelivr.net/gh/anthonyreimche/Library@main/media/clip-stars.webp",
+    "https://cdn.jsdelivr.net/gh/anthonyreimche/Library@main/media/panel.webp"
+  ],
   "author": "Anthony Reimche",
   "main": "dist/index.js",
   "license": "GPL-3.0-only",
