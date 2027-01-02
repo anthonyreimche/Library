@@ -653,10 +653,11 @@ describe("LibraryGrid", () => {
     expect(screen.queryByText(/to get started/)).toBeNull();
   });
 
-  it("keeps a drag from either empty state's blank area from selecting text across the window, leaving its words and button alone", () => {
+  it("keeps a drag from every empty state's blank area from selecting text across the window, leaving its words and button alone", () => {
     const cases: [Parameters<typeof fakeApi>[0], string][] = [
       [{ photos: [] }, "No photos imported"],
-      [{ visible: [] }, "No photos match the current filter"],
+      [{ visible: [] }, "No photos here"],
+      [{ visible: [], filterActive: true }, "No photos match the current filter"],
     ];
     for (const [options, title] of cases) {
       rig(options);
@@ -680,8 +681,27 @@ describe("LibraryGrid", () => {
     }
   });
 
-  it("offers to clear the filters when none of the photos match", () => {
+  it("says an empty folder has no photos, with no filters to clear", () => {
+    rig({ visible: [] });
+    render(<LibraryGrid />);
+    expect(screen.getByText("No photos here")).toBeTruthy();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("offers to clear a collection or a search the moment it hides the photos, and not once it lets go", () => {
     const r = rig({ visible: [] });
+    render(<LibraryGrid />);
+    const show = (test: () => boolean) =>
+      act(() => r.registry.setState({ gridFilters: { "collections.active": { id: "collections.active", test, onClear: () => {} } } }));
+    show(() => false);
+    expect(screen.getByText("No photos match the current filter")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Clear filters" })).toBeTruthy();
+    show(() => true);
+    expect(screen.getByText("No photos here")).toBeTruthy();
+  });
+
+  it("offers to clear the filters when none of the photos match", () => {
+    const r = rig({ visible: [], filterActive: true });
     render(<LibraryGrid />);
     expect(screen.getByText("No photos match the current filter")).toBeTruthy();
     const clear = screen.getByRole("button", { name: "Clear filters" });

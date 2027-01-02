@@ -50,7 +50,12 @@ async function shownKeys(): Promise<Set<string>> {
   render(<LibraryStatusBar />);
   cleanup();
 
-  const filtered = fakeApi({ photos: PHOTOS, visible: [] });
+  const emptyFolder = fakeApi({ photos: PHOTOS, visible: [] });
+  activate(emptyFolder.api);
+  render(<LibraryView />);
+  cleanup();
+
+  const filtered = fakeApi({ photos: PHOTOS, visible: [], filterActive: true });
   activate(filtered.api);
   render(<LibraryView />);
   cleanup();
@@ -72,7 +77,7 @@ async function shownKeys(): Promise<Set<string>> {
     { selectedIds: ["a", "b"], exported: 0 },
     { selectedIds: ["a", "b", "c"], exported: 2 },
   ];
-  const asked = [empty.asked, filtered.asked, r.asked];
+  const asked = [empty.asked, emptyFolder.asked, filtered.asked, r.asked];
   for (const options of exports) {
     const e = fakeApi({ photos: PHOTOS, ...options });
     activate(e.api);

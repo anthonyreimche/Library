@@ -56,6 +56,9 @@ export interface CatalogStoreState {
   rotatePhotos(ids: string[], degrees: number): Promise<void>;
 }
 
+/** What the Library filters by. The grid only hands it back to core. */
+export type LibraryFilter = Readonly<Record<string, unknown>>;
+
 export type SortDirection = "asc" | "desc";
 export type ViewMode = "grid" | "list";
 
@@ -68,6 +71,7 @@ export interface UIState {
   sortField: string;
   sortDirection: SortDirection;
   setSort(field: string, direction: SortDirection): void;
+  filter: LibraryFilter;
   clearFilters(): void;
   /** The grid's cell size in pixels. */
   gridSize: number;
@@ -211,8 +215,15 @@ export interface LibrarySortContribution {
   label: string;
 }
 
+export interface GridFilterContribution {
+  id: string;
+  test(photo: CatalogPhoto): boolean;
+  onClear?(): void;
+}
+
 export interface RegistryState {
   librarySorts: Record<string, LibrarySortContribution>;
+  gridFilters: Record<string, GridFilterContribution>;
 }
 
 export interface ConfirmDialogOptions {
@@ -306,6 +317,13 @@ export interface SafelightAPI {
   };
   registry: {
     use<T>(selector: (s: RegistryState) => T): T;
+  };
+  library: {
+    /** Whether the Library filter, or a grid filter "Clear filters" resets,
+     *  hides any photo. It reads the catalogue and the grid filters as they are
+     *  now, so subscribe to both where you call it while rendering. Needs
+     *  Safelight 3.2.9. */
+    isFilterActive(filter: LibraryFilter): boolean;
   };
   catalog: {
     /** The photos the grid shows, in display order, every filter and sort

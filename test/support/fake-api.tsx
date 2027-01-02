@@ -222,6 +222,7 @@ function Cell({
 export function fakeApi({
   photos = [],
   visible,
+  filterActive = false,
   selectedIds = [],
   activePhotoId = null,
   confirmRemovePhotos = true,
@@ -232,8 +233,11 @@ export function fakeApi({
   messages = locale("en"),
 }: {
   photos?: CatalogPhoto[];
-  /** The grid's photos, when they differ from the catalogue's (a filter). */
+  /** The grid's photos, when they differ from the catalogue's (a filter, a
+   *  folder). */
   visible?: CatalogPhoto[];
+  /** Whether the Library's own filter narrows the grid. */
+  filterActive?: boolean;
   selectedIds?: string[];
   activePhotoId?: string | null;
   confirmRemovePhotos?: boolean;
@@ -308,6 +312,7 @@ export function fakeApi({
     sortField: "dateImported",
     sortDirection: "desc",
     setSort: (sortField, sortDirection) => set({ sortField, sortDirection }),
+    filter: { active: filterActive },
     clearFilters: () => void calls.push(["clearFilters"]),
     gridSize: 200,
     setGridSize: (gridSize) => set({ gridSize }),
@@ -321,7 +326,7 @@ export function fakeApi({
   }));
 
   const settings = create<SettingsState>()(() => ({ confirmRemovePhotos }));
-  const registry = create<RegistryState>()(() => ({ librarySorts: {} }));
+  const registry = create<RegistryState>()(() => ({ librarySorts: {}, gridFilters: {} }));
   const keybindings = create<KeybindingsState>()(() => ({ overrides: {} }));
 
   function Select({ value, onChange, groups, ariaLabel }: SelectProps) {
@@ -382,6 +387,11 @@ export function fakeApi({
       getBinding: (actionId) => keybindings.getState().overrides[actionId] ?? KEY_DEFAULTS[actionId] ?? "",
     },
     registry: { use: (selector) => registry(selector) },
+    library: {
+      isFilterActive: (filter) =>
+        filter.active === true ||
+        Object.values(registry.getState().gridFilters).some((g) => g.onClear && catalog.getState().photos.some((p) => !g.test(p))),
+    },
     catalog: {
       useVisiblePhotos: () => {
         const all = catalog((s) => s.photos);

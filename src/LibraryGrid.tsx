@@ -45,7 +45,11 @@ export function LibraryGrid() {
   const setGridColumns = useUIStore((s) => s.setGridColumns);
   const gridSize = useUIStore((s) => s.gridSize);
   const viewMode = useUIStore((s) => s.viewMode);
+  const filter = useUIStore((s) => s.filter);
   const clearFilters = useUIStore((s) => s.clearFilters);
+  // isFilterActive isn't reactive: this redraws an empty grid when a collection
+  // or a search starts or stops hiding its photos.
+  api.registry.use((s) => s.gridFilters);
 
   const visible = api.catalog.useVisiblePhotos();
   const onSurfaceMouseDown = useBareSurfacePress(isEmptySpace);
@@ -119,6 +123,14 @@ export function LibraryGrid() {
     return (
       <div className={`${C}-empty`} onMouseDown={onEmptyMouseDown}>
         <p className={`${C}-empty-title`}>{t("No photos imported")}</p>
+      </div>
+    );
+  }
+
+  if (visible.length === 0 && !api.library.isFilterActive(filter)) {
+    return (
+      <div className={`${C}-empty`} onMouseDown={onEmptyMouseDown}>
+        <p className={`${C}-empty-title`}>{t("No photos here")}</p>
       </div>
     );
   }

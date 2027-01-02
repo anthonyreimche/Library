@@ -1,7 +1,7 @@
 {
   "id": "safelight.library",
   "name": "Library",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "Browse, sort and cull the project's photos in a grid or list.",
   "icon": "https://cdn.jsdelivr.net/gh/anthonyreimche/Library@main/media/icon-2.jpg",
   "screenshots": [
